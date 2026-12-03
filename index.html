@@ -56,6 +56,19 @@ button{cursor:pointer}
 .hero-cap{color:var(--ink-soft);font-size:14px;margin-top:6px}
 .pallet-svg{display:block;width:100%;height:auto;max-height:46vh;margin:16px 0 18px}
 .svg-empty{fill:var(--ink-soft);font:500 13px var(--text)}
+.cap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.cap-row .hero-cap{margin-top:0}
+.view-tog{display:flex;gap:2px;background:var(--ink-2);border-radius:999px;padding:3px;flex-shrink:0}
+.view-tog button{border:0;background:transparent;color:#D8D2C8;font:600 12px var(--text);padding:6px 12px;border-radius:999px}
+.view-tog button.on{background:var(--pine);color:var(--ink)}
+.viewer{position:relative}
+.p3d{display:none;position:relative;width:100%;aspect-ratio:17/11;max-height:46vh;margin:12px 0 14px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.p3d:active{cursor:grabbing}
+.p3d canvas{display:block;width:100%!important;height:100%!important}
+.viewer.is3d .pallet-svg{display:none}
+.viewer.is3d .p3d{display:block}
+.hint3d{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:12px;color:var(--ink-soft);background:rgba(42,40,38,.75);padding:4px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
+.hint3d.gone{opacity:0}
 .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--ink-2);padding:4px;border-radius:var(--r)}
 .mode-tab{border:0;background:transparent;color:#D8D2C8;font-weight:600;font-size:14px;font-stretch:78%;padding:11px 2px;border-radius:var(--r-sm);transition:background .15s,color .15s}
 .mode-tab:hover{color:#fff}
@@ -223,8 +236,17 @@ details.rates[open] .when-closed{display:none}
     <div class="hero-row">
       <div class="hero-size" id="hero-size">—</div>
     </div>
-    <div class="hero-cap" id="hero-cap"></div>
-    <svg class="pallet-svg" id="pallet-svg" viewBox="0 0 340 200" role="img" aria-label="Pallet top view"></svg>
+    <div class="cap-row">
+      <div class="hero-cap" id="hero-cap"></div>
+      <div class="view-tog" role="group" aria-label="Drawing view">
+        <button type="button" id="vt-3d" onclick="setView('3d')">3D</button>
+        <button type="button" id="vt-2d" onclick="setView('2d')">Top</button>
+      </div>
+    </div>
+    <div class="viewer" id="viewer">
+      <svg class="pallet-svg" id="pallet-svg" viewBox="0 0 340 200" role="img" aria-label="Pallet top view"></svg>
+      <div class="p3d" id="p3d" role="img" aria-label="3D pallet, drag to turn it"><div class="hint3d" id="hint3d">Drag to turn it</div></div>
+    </div>
     <div class="modes" role="group" aria-label="Quote type">
       <button type="button" class="mode-tab" data-mode="nueva" onclick="setMode('nueva')">New</button>
       <button type="button" class="mode-tab" data-mode="combinada" onclick="setMode('combinada')">Combined</button>
@@ -702,7 +724,8 @@ function calc(){
 
 /* ── live pallet drawing (top view, length across) ── */
 const WOOD={new:['#E2C28F','#B8915A'],recycled:['#B9B0A2','#8E8577'],habilitada:['#F3E3C4','#D2B482']};
-function drawPallet(q){
+function drawPallet(q){ drawPallet2D(q); sync3D(); }
+function drawPallet2D(q){
   const svg=$('pallet-svg');
   const VW=340,VH=200;
   let out='';
@@ -793,6 +816,196 @@ function drawPallet(q){
   const cap=`${nb} deck board${nb===1?'':'s'} on ${ns?`${ns} stringer${ns===1?'':'s'}`:(blocks.length?'blocks':'no stringers yet')}`;
   setText('hero-cap', cap);
   svg.setAttribute('aria-label', `Pallet top view, ${sz}, ${cap}`);
+}
+
+/* ── 3D pallet you can turn 360° (three.js, loaded only when needed) ── */
+const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let view3d=(()=>{try{return localStorage.getItem('pe-view')!=='2d';}catch(e){return true;}})(), T=null, R3=null, threeP=null, has3d=false;
+
+function setView(v){
+  view3d=v==='3d';
+  try{localStorage.setItem('pe-view',v);}catch(e){}
+  sync3D();
+}
+function applyView(){
+  $('vt-3d').classList.toggle('on',view3d);
+  $('vt-2d').classList.toggle('on',!view3d);
+  $('viewer').classList.toggle('is3d',view3d&&!!R3&&has3d);
+  if(R3) R3.dirty=true;
+}
+function sync3D(){
+  applyView();
+  if(!view3d) return;
+  if(R3){ build3D(); applyView(); return; }
+  if(!threeP) threeP=import(THREE_URL).then(m=>{T=m;init3D();build3D();applyView();})
+    .catch(e=>{console.warn('3D view unavailable',e);threeP=null;view3d=false;applyView();});
+}
+
+function woodTexture(base,grain,knots){
+  const c=document.createElement('canvas');c.width=512;c.height=64;
+  const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,512,64);
+  for(let i=0;i<22;i++){
+    const y0=Math.random()*64,amp=1+Math.random()*3,f=.005+Math.random()*.02,ph=Math.random()*6;
+    g.strokeStyle=grain;g.globalAlpha=.12+Math.random()*.22;g.lineWidth=.6+Math.random()*1.6;
+    g.beginPath();for(let x=0;x<=512;x+=8)g.lineTo(x,y0+Math.sin(x*f+ph)*amp);g.stroke();
+  }
+  g.globalAlpha=1;
+  for(let i=0;i<knots;i++){
+    const x=40+Math.random()*430,y=10+Math.random()*44;
+    g.fillStyle=grain;g.globalAlpha=.45;g.beginPath();g.ellipse(x,y,7,4,0,0,7);g.fill();
+    g.globalAlpha=.25;g.beginPath();g.ellipse(x,y,13,7,0,0,7);g.fill();
+  }
+  g.globalAlpha=1;
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
+}
+
+function init3D(){
+  const host=$('p3d');
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  host.insertBefore(renderer.domElement,host.firstChild);
+  const scene=new T.Scene();
+  const cam=new T.PerspectiveCamera(32,1,1,3000);
+  scene.add(new T.HemisphereLight(0xFFF3DF,0x4A423A,1.7));
+  const sun=new T.DirectionalLight(0xFFFFFF,2.3);
+  sun.position.set(-50,110,70);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:1,far:400});
+  sun.shadow.bias=-0.0008;
+  scene.add(sun);
+  const ground=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShadowMaterial({opacity:.38}));
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  const group=new T.Group();scene.add(group);
+  const tex={
+    new:woodTexture('#E2C28F','#8A6235',1),
+    habilitada:woodTexture('#F1DDB6','#A9824C',0),
+    recycled:woodTexture('#B3AA9B','#5E564B',2)
+  };
+  const mats={};
+  const mat=(cond,j)=>{const k=cond+j;if(!mats[k]){const v=[1,.94,1.04,.9,.98][j];mats[k]=new T.MeshStandardMaterial({map:tex[cond]||tex.new,roughness:.85,metalness:0,color:new T.Color(v,v,v)});}return mats[k];};
+  R3={renderer,scene,cam,group,host,mat,
+    nailGeo:new T.CylinderGeometry(.2,.2,.06,10),nailMat:new T.MeshStandardMaterial({color:0x3E3934,roughness:.4,metalness:.6}),
+    az:-0.75,el:0.48,dist:120,r:40,target:new T.Vector3(),auto:!RM,drag:null,idle:0,visible:true,dirty:true,last:performance.now()};
+
+  const el=renderer.domElement;
+  el.addEventListener('pointerdown',e=>{R3.drag={x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType==='touch'};R3.auto=false;$('hint3d').classList.add('gone');try{el.setPointerCapture(e.pointerId);}catch(_){}});
+  el.addEventListener('pointermove',e=>{
+    const d=R3.drag;if(!d||d.id!==e.pointerId)return;
+    R3.az-=(e.clientX-d.x)*0.011;
+    if(!d.touch) R3.el=Math.min(1.5,Math.max(-0.55,R3.el+(e.clientY-d.y)*0.008));
+    d.x=e.clientX;d.y=e.clientY;R3.dirty=true;
+  });
+  const end=e=>{if(R3.drag&&R3.drag.id===e.pointerId){R3.drag=null;R3.idle=performance.now();}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('dblclick',()=>{R3.az=-0.75;R3.el=0.48;R3.auto=!RM;R3.dirty=true;});
+  new ResizeObserver(()=>{resize3D();}).observe(host);
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>{R3.visible=es[0].isIntersecting;}).observe(host);
+  renderer.setAnimationLoop(tick3D);
+}
+
+function resize3D(){
+  const w=R3.host.clientWidth,h=R3.host.clientHeight;if(!w||!h)return;
+  R3.renderer.setSize(w,h,false);R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix();fit3D();
+}
+function fit3D(){
+  const vf=R3.cam.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*R3.cam.aspect);
+  R3.dist=R3.r/Math.sin(Math.min(vf,hf)/2)*0.8;R3.dirty=true;
+}
+function tick3D(now){
+  const dt=Math.min(.05,(now-R3.last)/1000);R3.last=now;
+  if(!R3.visible||!$('viewer').classList.contains('is3d'))return;
+  if(!R3.auto&&!R3.drag&&!RM&&R3.idle&&now-R3.idle>6000){R3.auto=true;}
+  if(R3.auto){R3.az+=dt*0.32;R3.dirty=true;}
+  if(!R3.dirty)return;
+  const {cam,target}=R3,ce=Math.cos(R3.el);
+  cam.position.set(target.x+R3.dist*ce*Math.sin(R3.az),target.y+R3.dist*Math.sin(R3.el),target.z+R3.dist*ce*Math.cos(R3.az));
+  cam.lookAt(target);
+  R3.renderer.render(R3.scene,cam);R3.dirty=false;
+}
+
+function build3D(){
+  const {group,mat}=R3;
+  group.children.slice().forEach(o=>{group.remove(o);if(o.geometry&&o.geometry!==R3.nailGeo)o.geometry.dispose();});
+  let jit=0;
+  // a board whose length runs along X (or along Z when alongZ); x,y,z are its min corner
+  const box=(x,y,z,len,h,wid,alongZ,cond)=>{
+    const m=new T.Mesh(new T.BoxGeometry(len,h,wid),mat(cond,(jit++)%5));
+    m.castShadow=true;m.receiveShadow=true;
+    if(alongZ){m.rotation.y=Math.PI/2;m.position.set(x+wid/2,y+h/2,z+len/2);}
+    else m.position.set(x+len/2,y+h/2,z+wid/2);
+    group.add(m);return m;
+  };
+  let L=0,W=0,H=0;
+
+  if(mode==='madera'){
+    const shown=rows.slice(0,7);
+    if(!shown.length){has3d=false;return;}
+    let y=0;
+    L=Math.max(...shown.map(r=>r.l));
+    // one layer per line item, widest layer at the bottom, stickers between layers
+    const g=.35, layers=shown.map(r=>{const n=Math.max(1,Math.min(r.qty,8));return {r,n,w:n*r.w+(n-1)*g};}).sort((a,b)=>b.w-a.w);
+    layers.forEach(({r,n,w:rowW},li)=>{
+      W=Math.max(W,rowW);
+      for(let i=0;i<n;i++) box((L-r.l)/2,y,-rowW/2+i*(r.w+g),r.l,r.t,r.w,false,'new');
+      y+=r.t;
+      if(li<layers.length-1){
+        const sw=layers[li+1].w, sl=Math.min(r.l,layers[li+1].r.l);
+        [.1,.5,.9].forEach(f=>box(L/2+(f-.5)*(sl-2)-.75,y,-sw/2,1.5,.75,sw,false,'habilitada'));
+        y+=.75;
+      }
+    });
+    H=y;
+    group.position.set(-L/2,0,0);
+  }else{
+    const str=rows.filter(r=>r.piece==='Stringer');
+    const decks=rows.filter(r=>r.piece==='Deck Board'||r.piece==='Lead Board');
+    const bottoms=rows.filter(r=>r.piece==='Bottom Board');
+    const blocks=rows.filter(r=>r.piece==='Block');
+    if(!str.length&&!decks.length){has3d=false;return;}
+    L=str.length?str[0].l:48; W=decks.length?decks[0].l:40;
+
+    // bottom boards run the same way as the deck boards, ends + evenly between
+    const bots=[];bottoms.forEach(r=>{for(let i=0;i<Math.min(r.qty,20);i++)bots.push(r);});
+    const bT=bots.length?Math.max(...bots.map(r=>r.t)):0;
+    bots.forEach((r,i)=>{const n=bots.length,x=n===1?(L-r.w)/2:i*(L-r.w)/(n-1);box(x,0,(W-r.l)/2,r.l,r.t,r.w,true,effCond(r));});
+
+    // supports
+    const support=[];let sH=0;
+    const strI=[];str.forEach(r=>{for(let i=0;i<Math.min(r.qty,12);i++)strI.push(r);});
+    strI.forEach((r,i)=>{
+      const n=strI.length,t=r.t,z=n===1?(W-t)/2:i*(W-t)/(n-1);
+      support.push(z+t/2);sH=Math.max(sH,r.w);
+      box((L-r.l)/2,bT,z,r.l,r.w,t,false,effCond(r));
+    });
+    if(!strI.length&&blocks.length){
+      const b=blocks[0];sH=b.t;
+      [0,(W-b.l)/2,W-b.l].forEach(z=>{support.push(z+b.l/2);[0,(L-b.w)/2,L-b.w].forEach(x=>box(x,bT,z,b.w,b.t,b.l,false,effCond(b)));});
+    }
+
+    // deck boards: lead boards on the ends, the rest evenly spaced
+    const leads=[],mids=[];
+    decks.forEach(r=>{for(let i=0;i<Math.min(r.qty,40);i++)(r.piece==='Lead Board'?leads:mids).push(r);});
+    const seq=leads.length?[leads[0],...mids,...leads.slice(1)]:mids;
+    const sum=seq.reduce((a,r)=>a+r.w,0),k=sum>L?L/sum:1,m=seq.length;
+    const gap=m>1?Math.max(0,(L-sum*k)/(m-1)):0;
+    let x=m===1?(L-sum*k)/2:0;const top=bT+sH;let dT=0;
+    seq.forEach(r=>{
+      const bw=r.w*k;dT=Math.max(dT,r.t);
+      box(x,top,(W-r.l)/2,r.l,r.t,bw,true,effCond(r));
+      support.forEach(cz=>{[.3,.7].forEach(f=>{const n=new T.Mesh(R3.nailGeo,R3.nailMat);n.position.set(x+bw*f,top+r.t+.03,cz);group.add(n);});});
+      x+=bw+gap;
+    });
+    H=top+dT;
+    group.position.set(-L/2,0,-W/2);
+  }
+  has3d=true;
+  R3.r=Math.sqrt(L*L+W*W+H*H)/2;
+  R3.target.set(0,H*.4,0);
+  fit3D();
 }
 
 function buildMsg(){
