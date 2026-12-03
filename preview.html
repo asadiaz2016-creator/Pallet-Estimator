@@ -824,6 +824,26 @@ function showToast(){showToast2('Copied');}
 
 function handleExport(){ exportQuote().catch(e=>{ console.error(e); showToast2('Error generating Excel'); }); }
 
+/* Render the live pallet drawing to a PNG so it can go into the Excel quote. */
+async function palletPNG(){
+  const svg=$('pallet-svg');
+  if(!svg||!svg.querySelector('rect')) return null;
+  const vb=svg.viewBox.baseVal, k=3;
+  const clone=svg.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  clone.setAttribute('width',vb.width*k);
+  clone.setAttribute('height',vb.height*k);
+  const xml=new XMLSerializer().serializeToString(clone);
+  const img=new Image();
+  await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);});
+  const c=document.createElement('canvas');
+  c.width=Math.round(vb.width*k); c.height=Math.round(vb.height*k);
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(img,0,0,c.width,c.height);
+  return {base64:c.toDataURL('image/png'),w:vb.width,h:vb.height};
+}
+
 async function exportQuote(){
   const q=computeQuote();
   const modeLabel=MODE_LABEL[mode];
@@ -1014,6 +1034,22 @@ async function exportQuote(){
     r++;
   }
   ws.getRow(r).height=6; r++;
+
+  // PALLET TOP VIEW — the same drawing the app shows, as a picture
+  let pic=null;
+  try{ pic=await palletPNG(); }catch(e){ console.warn('Pallet drawing not added to Excel',e); }
+  if(pic){
+    ws.getRow(r).height=18;
+    mg(ws,r,2,10,{val:mode==='madera'?'LUMBER ORDER':'PALLET TOP VIEW',bold:true,size:8,color:GTXT,bg:GHDR});
+    r++;
+    const imgW=520, imgH=Math.round(imgW*pic.h/pic.w);
+    const rowPts=18, nRows=Math.ceil((imgH*0.75+8)/rowPts);
+    for(let i=0;i<nRows;i++) ws.getRow(r+i).height=rowPts;
+    const imgId=wb.addImage({base64:pic.base64,extension:'png'});
+    ws.addImage(imgId,{tl:{col:1.15,row:r-1+0.2},ext:{width:imgW,height:imgH}});
+    r+=nRows;
+    ws.getRow(r).height=6; r++;
+  }
 
   // now that totRow is known, fill in J5 — a plain Qty input for pallet modes,
   // or a live link to the Total Board Feet banner for Wood mode
