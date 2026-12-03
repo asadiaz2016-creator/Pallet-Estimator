@@ -2,256 +2,338 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CCP Estimator">
+<meta name="theme-color" content="#2A2826">
 <title>Pallet Estimator — CCP</title>
 <link rel="icon" type="image/png" href="estimator-icons/favicon.png">
 <link rel="apple-touch-icon" href="estimator-icons/apple-icon.png">
 <link rel="manifest" href="estimator-icons/manifest.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Stencil+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --brand:#7a1515;--brand-dark:#5c0f0f;--brand-light:#fbe1e1;--brand-mid:#f4b8b8;
-  --accent-date:#0e7490;--accent-date-dark:#0b5468;
-  --wa:#25D366;--wa-dark:#1db954;--red:#e5484d;
-  --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
-  --gray-400:#94a3b8;--gray-600:#475569;--gray-800:#0f172a;
-  --border:#cbd5e1;--radius:12px;--radius-sm:8px;
-  --shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);
+  --yard:#E3E2DD;      /* warehouse concrete */
+  --ink:#2A2826;       /* stencil paint */
+  --ink-2:#3A3633;
+  --ink-soft:#BDB7AE;
+  --brick:#B03537;     /* CCP red */
+  --brick-dk:#8E2729;
+  --pine:#E2C28F;      /* fresh-cut pine */
+  --pine-dk:#A9824C;
+  --pine-lt:#F3E3C4;
+  --weathered:#B9B0A2; /* reclaimed wood */
+  --paper:#FCFBF8;
+  --muted:#6B675F;
+  --line:#CFCCC4;
+  --r-lg:16px;--r:11px;--r-sm:8px;
+  --display:'Big Shoulders Stencil Display','Archivo',sans-serif;
+  --text:'Archivo',system-ui,-apple-system,sans-serif;
 }
-html,body{min-height:100vh;background:var(--gray-100);font-family:'DM Sans',sans-serif;color:var(--gray-800);font-size:15px}
+html{background:var(--ink)}
+body{min-height:100vh;background:var(--yard);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(176,53,55,.45);outline-offset:2px}
 
-.app-header{background:var(--brand);color:white;padding:14px 16px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.app-header .brand{display:flex;align-items:center;gap:10px}
-.app-header .logo{width:34px;height:34px;border-radius:7px;object-fit:cover;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.app-header h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
-.sub{font-size:14px;opacity:.9;margin-top:3px;font-weight:500}
-.header-badge{background:rgba(255,255,255,.2);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:500}
+/* ── top bar ───────────────────────────── */
+.topbar{position:sticky;top:0;z-index:50;background:var(--ink);color:#fff;display:flex;align-items:center;gap:11px;padding:10px max(16px,calc((100% - 620px)/2 + 16px));padding-top:calc(10px + env(safe-area-inset-top))}
+.topbar img{width:34px;height:34px;border-radius:8px;flex-shrink:0;background:#fff}
+.tb-title{font-weight:700;font-size:16px;line-height:1.15}
+.tb-sub{font-size:12px;color:var(--ink-soft)}
+.top-size{margin-left:auto;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.02em;color:var(--pine)}
 
-.page{padding:12px 12px 100px;max-width:600px;margin:0 auto}
+/* ── hero: the pallet itself ───────────── */
+.hero{background:var(--ink);color:#fff;padding:8px 16px 20px}
+.hero-in{max-width:620px;margin:0 auto}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero-size{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,84px);white-space:nowrap;line-height:.85;letter-spacing:.01em;color:var(--pine)}
+.hero-kind{font-size:13px;font-weight:600;color:#fff;background:var(--brick);border-radius:999px;padding:5px 11px;white-space:nowrap;margin-bottom:6px}
+.hero-cap{color:var(--ink-soft);font-size:14px;margin-top:6px}
+.pallet-svg{display:block;width:100%;height:auto;max-height:46vh;margin:16px 0 18px}
+.svg-empty{fill:var(--ink-soft);font:500 13px var(--text)}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--ink-2);padding:4px;border-radius:var(--r)}
+.mode-tab{border:0;background:transparent;color:#D8D2C8;font-weight:600;font-size:14px;font-stretch:78%;padding:11px 2px;border-radius:var(--r-sm);transition:background .15s,color .15s}
+.mode-tab:hover{color:#fff}
+.mode-tab.active{background:var(--brick);color:#fff}
 
-.card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
-.card-header{background:var(--gray-50);border-bottom:1px solid var(--border);padding:9px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--gray-600)}
-.card-body{padding:14px}
+/* ── page & steps ─────────────────────── */
+.page{max-width:620px;margin:0 auto;padding:18px 14px calc(176px + env(safe-area-inset-bottom))}
+.step{margin-bottom:24px}
+.step-h{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.step-n{font-family:var(--display);font-weight:800;font-size:36px;line-height:.75;color:var(--brick);width:24px;text-align:center}
+.step-h h2{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.step-h p{font-size:13px;color:var(--muted)}
 
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:11px;font-weight:500;color:var(--gray-600);text-transform:uppercase;letter-spacing:.5px}
-.field input,.field select{height:42px;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0 12px;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--gray-800);background:white;width:100%;-webkit-appearance:none;appearance:none}
-.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa0a6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
-.field input:focus,.field select:focus{outline:none;border-color:var(--brand)}
-.field input::placeholder{color:var(--gray-400)}
-.mb10{margin-bottom:10px}
-.fp{display:flex;flex-direction:column;gap:3px}
-.fp label{font-size:10px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.5px}
-.fp input{height:34px;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0 8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--gray-800);background:white;width:100%;-webkit-appearance:none;appearance:none}
-.fp input:focus{outline:none;border-color:var(--brand)}
+/* ── fields ───────────────────────────── */
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label{font-size:12px;font-weight:600;color:var(--muted)}
+.inp{height:42px;width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--paper);padding:0 12px;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.inp:focus{outline:none;border-color:var(--brick);box-shadow:0 0 0 3px rgba(176,53,55,.15)}
+.inp::placeholder{color:#A8A39A;font-weight:400}
+.inp.big{height:46px;font-size:18px;font-weight:700}
+select.inp{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%236B675F' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.adorn{position:relative}
+.adorn .pre,.adorn .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+.adorn .pre{left:12px}
+.adorn .suf{right:12px}
+.adorn .pre+.inp{padding-left:26px}
+.adorn .inp.has-suf{padding-right:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stack>*+*{margin-top:9px}
 
-/* component cards */
-.comp-card{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--gray-50);padding:10px;margin-bottom:10px}
-.comp-row1{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.comp-row1 .comp-piece{flex:1}
-.comp-row1 .comp-qty{width:54px;flex-shrink:0;text-align:center}
-.comp-row1 .del-btn{margin-top:0}
-.comp-cond{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.comp-cond>*{flex:1;min-width:90px}
-.comp-dims{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
-.dim-f label{display:block;font-size:9px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
-.comp-foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--gray-600);padding-top:8px;border-top:1px dashed var(--border)}
+/* ── build: quick add ─────────────────── */
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.chip{border:1.5px dashed var(--pine-dk);background:transparent;font-weight:600;font-size:13px;padding:6px 11px 6px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+.chip:hover,.chip:active{background:var(--pine-lt)}
+.chip b{color:var(--brick);font-size:15px;line-height:1}
 
-.ti{height:30px;border:1px solid var(--border);border-radius:6px;padding:0 5px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--gray-800);background:white;width:100%;-webkit-appearance:none;appearance:none;display:block}
-.ts{height:30px;border:1px solid var(--border);border-radius:6px;padding:0 3px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--gray-800);background:white;width:100%;-webkit-appearance:none;appearance:none;display:block;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M1 1l3 3 3-3' stroke='%239aa0a6' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;padding-right:16px}
-.ti:focus,.ts:focus{outline:none;border-color:var(--brand)}
-.ci{height:28px;border:1.5px solid var(--brand);border-radius:6px;padding:0 5px;font-size:12px;font-family:'DM Mono',monospace;color:var(--gray-800);background:white;width:100%;-webkit-appearance:none;margin-top:3px;display:block}
-.ci:focus{outline:none}
+/* ── build: one row per piece, drawn like a board ── */
+.board{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden;scroll-margin:80px 0 190px}
+.board::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background-color:var(--wood,var(--pine));background-image:repeating-linear-gradient(180deg,transparent 0 9px,rgba(110,75,35,.28) 9px 10px,transparent 10px 23px,rgba(110,75,35,.18) 23px 24px)}
+.board.open{border-color:var(--ink)}
+.board-head{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 12px 9px 22px}
+.bh-main{flex:1;min-width:0}
+.bh-name{font-weight:700;font-size:15px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:7px;vertical-align:2px}
+.tag-rec{background:#E4DFD6;color:#5A5348}
+.tag-pre{background:var(--pine-lt);color:#7A5426}
+.bh-dims{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.bh-right{text-align:right;flex-shrink:0}
+.bh-qty{display:block;font-family:var(--display);font-weight:800;font-size:23px;line-height:.95}
+.bh-tot{display:block;font-size:12px;color:var(--muted)}
+.chev{width:18px;height:18px;flex-shrink:0;color:var(--muted);transition:transform .2s}
+.board.open .chev{transform:rotate(180deg)}
+.board-body{display:none;padding:0 12px 11px 22px}
+.board.open .board-body{display:block}
+.row-2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-bottom:10px}
+.stepper{display:flex;align-items:center;height:42px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fff;overflow:hidden}
+.stepper button{width:38px;height:100%;border:0;background:none;font-size:21px;line-height:1;color:var(--ink)}
+.stepper button:active{background:var(--pine-lt)}
+.stepper input{width:42px;height:100%;border:0;background:none;text-align:center;font-size:17px;font-weight:700;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{outline:none;background:var(--pine-lt)}
+.seg{display:flex;gap:3px;background:#ECEAE5;padding:3px;border-radius:var(--r-sm);margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;padding:6px 4px;border-radius:6px;font-weight:600;font-size:13px;color:var(--muted);line-height:1.2}
+.seg button small{display:block;font-size:11px;font-weight:500}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(42,40,38,.22)}
+.mb{margin-bottom:10px}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.dims .inp{height:40px;font-size:16px;padding-left:9px}
+.dims select.inp{padding-right:22px;background-position:right 7px center}
+.dims .ci{margin-top:5px;height:38px}
+.board-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.board-foot b{color:var(--ink)}
+.bf-acts{display:flex;gap:6px}
+.link-btn{border:0;background:none;font-weight:600;font-size:13px;padding:6px 6px}
+.link-btn.del{color:var(--brick)}
+.link-btn.done{color:var(--ink);background:#ECEAE5;border-radius:var(--r-sm);padding:6px 12px}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--r);font-size:15px}
+.tally{display:flex;justify-content:space-between;align-items:baseline;padding:8px 2px 0;font-size:14px;color:var(--muted)}
+.tally b{font-size:17px;color:var(--ink)}
 
-.bf-bold{font-size:12px;font-weight:600;color:var(--brand);font-family:'DM Mono',monospace}
+/* ── rates (rarely changed, folded away) ── */
+details.rates{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);margin-bottom:24px}
+details.rates summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer}
+details.rates summary::-webkit-details-marker{display:none}
+.rs-main{flex:1;min-width:0}
+.rs-t{font-weight:700;font-size:15px}
+.rs-s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-edit{font-size:14px;font-weight:600;color:var(--brick)}
+details.rates[open] .rs-edit{color:var(--muted)}
+.when-open{display:none}
+details.rates[open] .when-open{display:inline}
+details.rates[open] .when-closed{display:none}
+.rates-body{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;padding:0 13px 12px}
 
-.del-btn{width:26px;height:26px;border-radius:50%;border:1px solid #f5c6c3;background:#fff5f5;color:var(--red);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;margin-top:2px;flex-shrink:0}
-.del-btn:active{background:#fde8e8}
+/* ── price ────────────────────────────── */
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.fig{padding:8px 10px 9px;border-radius:var(--r-sm);background:var(--paper);border:1.5px solid var(--line)}
+.fig .k{font-size:12px;font-weight:600;color:var(--muted)}
+.fig .v{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.fig.sell{background:var(--ink);border-color:var(--ink);color:#fff}
+.fig.sell .k{color:var(--ink-soft)}
+.fig.sell .v{color:var(--pine)}
+.ledger{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:5px 13px 10px}
+.ledger-t{font-size:13px;font-weight:600;color:var(--muted);padding:6px 0 4px}
+.li{display:flex;align-items:baseline;gap:8px;padding:4px 0;font-size:14px}
+.li .lead{flex:1;border-bottom:1.5px dotted #C3BFB6;transform:translateY(-4px)}
+.li .lv{font-weight:600}
+.totals{border-top:2px solid var(--ink);margin-top:8px;padding-top:6px}
+.totals .li{font-weight:700}
+.totals .li.sale{font-size:16px;color:var(--brick)}
 
-.add-btn{width:100%;height:36px;border:1.5px dashed var(--brand);border-radius:var(--radius-sm);background:var(--brand-light);color:var(--brand);font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;font-family:'DM Sans',sans-serif}
-.add-btn:active{background:var(--brand-mid)}
+/* ── dock: price always in view ───────── */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(42,40,38,.13);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.dock-in{max-width:620px;margin:0 auto}
+.dock-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:11px}
+.dock-price{font-family:var(--display);font-weight:800;font-size:38px;line-height:.85;color:var(--brick)}
+.dock-unit{font-size:13px;color:var(--muted);font-weight:600}
+.dock-total{text-align:right;font-size:13px;color:var(--muted);line-height:1.25}
+.dock-total b{display:block;font-size:19px;color:var(--ink)}
+.dock-btns{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px}
+.btn{height:50px;border-radius:var(--r);border:0;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s}
+.btn:active{filter:brightness(.92)}
+.btn-primary{background:var(--brick);color:#fff}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--line)}
 
-.bf-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:9px 14px;background:var(--brand-light);border-top:1px solid var(--brand-mid);font-size:13px;color:var(--brand);font-weight:600}
-.bf-bar span{font-family:'DM Mono',monospace;font-size:15px}
-
-.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
-.metric{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 10px;text-align:center}
-.metric.hi{background:var(--brand)}
-.mlabel{font-size:10px;color:var(--gray-600);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.metric.hi .mlabel{color:rgba(255,255,255,.75)}
-.mvalue{font-size:17px;font-weight:600;color:var(--gray-800);font-family:'DM Mono',monospace}
-.metric.hi .mvalue{color:white}
-
-.bd-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:14px}
-.bd-item:last-child{border:none}
-.bl{color:var(--gray-600)}
-.bv{font-family:'DM Mono',monospace;font-weight:500}
-.tot-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:2px solid var(--gray-200);font-size:15px;font-weight:600;margin-top:4px}
-.tot-row.g{border-top-color:var(--brand);color:var(--brand);font-size:17px}
-.tv{font-family:'DM Mono',monospace}
-
-.actions{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:100}
-.btn{flex:1;height:46px;border-radius:var(--radius-sm);border:none;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-appearance:none}
-.btn-q{background:var(--gray-800);color:white;flex:0 0 auto;padding:0 14px;}
-.btn-q:active{background:#1e293b}
-.btn-new{background:var(--gray-100);color:var(--gray-800);border:1px solid var(--border);flex:0 0 auto;padding:0 14px;}
-.btn-new:active{background:var(--gray-200)}
-.btn-export{background:var(--accent-date);color:white;flex:0 0 auto;padding:0 14px;}
-.btn-export:active{background:var(--accent-date-dark)}
-
-.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+/* ── quote sheet ──────────────────────── */
+.mo{display:none;position:fixed;inset:0;background:rgba(42,40,38,.55);z-index:200;align-items:flex-end;justify-content:center}
 .mo.open{display:flex}
-.modal{background:white;border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:600px;padding-bottom:calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow-y:auto}
-.mhandle{width:36px;height:4px;background:var(--gray-200);border-radius:2px;margin:12px auto 14px}
-.mtitle{font-size:13px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.8px;padding:0 16px 12px;border-bottom:1px solid var(--gray-100)}
-.mmsg{font-family:'DM Mono',monospace;font-size:12px;line-height:1.75;white-space:pre-wrap;padding:14px 16px;color:var(--gray-800);background:var(--gray-50);margin:12px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);max-height:260px;overflow-y:auto}
-.mbtns{display:flex;gap:8px;padding:0 16px}
-.mbtn{flex:1;height:46px;border-radius:var(--radius-sm);border:none;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.mbtn-wa{background:var(--brand);color:white}
-.mbtn-wa:active{background:var(--brand-dark)}
-.mbtn-c{background:var(--gray-100);color:var(--gray-800);border:1px solid var(--border)}
-.mbtn-c:active{background:var(--gray-200)}
-.mclose{display:block;width:calc(100% - 32px);margin:10px 16px 0;height:40px;border:1px solid var(--border);border-radius:var(--radius-sm);background:white;color:var(--gray-600);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer}
+.modal{background:var(--paper);border-radius:var(--r-lg) var(--r-lg) 0 0;width:100%;max-width:620px;padding:0 16px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
+.mhandle{width:40px;height:4px;background:var(--line);border-radius:2px;margin:12px auto 14px}
+.mtitle{font-size:19px;font-weight:700;margin-bottom:4px}
+.msub{font-size:14px;color:var(--muted);margin-bottom:12px}
+.mmsg{font-size:14px;line-height:1.6;white-space:pre-wrap;padding:14px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);max-height:300px;overflow-y:auto;margin-bottom:12px}
+.mbtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px}
 
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gray-800);color:white;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:300;white-space:nowrap}
-.toast.show{opacity:1}
+.toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:300;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-.mode-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.mode-tab{height:38px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:white;color:var(--gray-800);font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer}
-.mode-tab.active{background:var(--brand);border-color:var(--brand);color:white}
-.cond-ts{margin-top:3px}
+@media (min-width:700px){
+  .page{padding-top:34px}
+}
+@media (max-width:360px){
+  .figs{grid-template-columns:1fr 1fr}
+  .fig.sell{grid-column:1/-1}
+  .dock-btns{grid-template-columns:1fr 1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
 </head>
 <body>
 
-<header class="app-header">
-  <div class="brand">
-    <img class="logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QB0RXhpZgAATU0AKgAAAAgABAEaAAUAAAABAAAAPgEbAAUAAAABAAAARgEoAAMAAAABAAIAAIdpAAQAAAABAAAATgAAAAAAAABIAAAAAQAAAEgAAAABAAKgAgAEAAAAAQAAAPWgAwAEAAAAAQAAASwAAAAA/+0AOFBob3Rvc2hvcCAzLjAAOEJJTQQEAAAAAAAAOEJJTQQlAAAAAAAQ1B2M2Y8AsgTpgAmY7PhCfv/iB7hJQ0NfUFJPRklMRQABAQAAB6hhcHBsAiAAAG1udHJSR0IgWFlaIAfZAAIAGQALABoAC2Fjc3BBUFBMAAAAAGFwcGwAAAAAAAAAAAAAAAAAAAAAAAD21gABAAAAANMtYXBwbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC2Rlc2MAAAEIAAAAb2RzY20AAAF4AAAFbGNwcnQAAAbkAAAAOHd0cHQAAAccAAAAFHJYWVoAAAcwAAAAFGdYWVoAAAdEAAAAFGJYWVoAAAdYAAAAFHJUUkMAAAdsAAAADmNoYWQAAAd8AAAALGJUUkMAAAdsAAAADmdUUkMAAAdsAAAADmRlc2MAAAAAAAAAFEdlbmVyaWMgUkdCIFByb2ZpbGUAAAAAAAAAAAAAABRHZW5lcmljIFJHQiBQcm9maWxlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABtbHVjAAAAAAAAAB4AAAAMc2tTSwAAACgAAAF4aHJIUgAAACgAAAGgY2FFUwAAACQAAAHIcHRCUgAAACYAAAHsdWtVQQAAACoAAAISZnJGVQAAACgAAAI8emhUVwAAABYAAAJkaXRJVAAAACgAAAJ6bmJOTwAAACYAAAKia29LUgAAABYAAALIY3NDWgAAACIAAALeaGVJTAAAAB4AAAMAZGVERQAAACwAAAMeaHVIVQAAACgAAANKc3ZTRQAAACYAAAKiemhDTgAAABYAAANyamFKUAAAABoAAAOIcm9STwAAACQAAAOiZWxHUgAAACIAAAPGcHRQTwAAACYAAAPobmxOTAAAACgAAAQOZXNFUwAAACYAAAPodGhUSAAAACQAAAQ2dHJUUgAAACIAAARaZmlGSQAAACgAAAR8cGxQTAAAACwAAASkcnVSVQAAACIAAATQYXJFRwAAACYAAATyZW5VUwAAACYAAAUYZGFESwAAAC4AAAU+AFYBYQBlAG8AYgBlAGMAbgD9ACAAUgBHAEIAIABwAHIAbwBmAGkAbABHAGUAbgBlAHIAaQENAGsAaQAgAFIARwBCACAAcAByAG8AZgBpAGwAUABlAHIAZgBpAGwAIABSAEcAQgAgAGcAZQBuAOgAcgBpAGMAUABlAHIAZgBpAGwAIABSAEcAQgAgAEcAZQBuAOkAcgBpAGMAbwQXBDAEMwQwBDsETAQ9BDgEOQAgBD8EQAQ+BEQEMAQ5BDsAIABSAEcAQgBQAHIAbwBmAGkAbAAgAGcA6QBuAOkAcgBpAHEAdQBlACAAUgBWAEKQGnUoACAAUgBHAEIAIIJyX2ljz4/wAFAAcgBvAGYAaQBsAG8AIABSAEcAQgAgAGcAZQBuAGUAcgBpAGMAbwBHAGUAbgBlAHIAaQBzAGsAIABSAEcAQgAtAHAAcgBvAGYAaQBsx3y8GAAgAFIARwBCACDVBLhc0wzHfABPAGIAZQBjAG4A/QAgAFIARwBCACAAcAByAG8AZgBpAGwF5AXoBdUF5AXZBdwAIABSAEcAQgAgBdsF3AXcBdkAQQBsAGwAZwBlAG0AZQBpAG4AZQBzACAAUgBHAEIALQBQAHIAbwBmAGkAbADBAGwAdABhAGwA4QBuAG8AcwAgAFIARwBCACAAcAByAG8AZgBpAGxmbpAaACAAUgBHAEIAIGPPj/Blh072TgCCLAAgAFIARwBCACAw1zDtMNUwoTCkMOsAUAByAG8AZgBpAGwAIABSAEcAQgAgAGcAZQBuAGUAcgBpAGMDkwO1A70DuQO6A8wAIAPAA8EDvwPGA68DuwAgAFIARwBCAFAAZQByAGYAaQBsACAAUgBHAEIAIABnAGUAbgDpAHIAaQBjAG8AQQBsAGcAZQBtAGUAZQBuACAAUgBHAEIALQBwAHIAbwBmAGkAZQBsDkIOGw4jDkQOHw4lDkwAIABSAEcAQgAgDhcOMQ5IDicORA4bAEcAZQBuAGUAbAAgAFIARwBCACAAUAByAG8AZgBpAGwAaQBZAGwAZQBpAG4AZQBuACAAUgBHAEIALQBwAHIAbwBmAGkAaQBsAGkAVQBuAGkAdwBlAHIAcwBhAGwAbgB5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" alt="Custom Crates & Pallets">
-    <div>
-      <h1>Pallet Estimator</h1>
-      <div class="sub">Custom Crates &amp; Pallets</div>
-    </div>
+<header class="topbar">
+  <img src="data:image/png;base64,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" alt="Custom Crates &amp; Pallets">
+  <div>
+    <div class="tb-title">Pallet Estimator</div>
+    <div class="tb-sub">Custom Crates &amp; Pallets</div>
   </div>
-  <div style="text-align:right">
-    <div class="header-badge" id="header-badge">New Pallet</div>
-    <div id="pallet-size-badge" style="margin-top:5px;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.6);border-radius:10px;padding:5px 14px;font-size:17px;color:white;font-weight:700;letter-spacing:0.5px;text-align:center;display:none"></div>
-  </div>
+  <div class="top-size" id="top-size" aria-hidden="true"></div>
 </header>
 
-<div class="page">
-
-  <div class="card">
-    <div class="card-header">Quote Type</div>
-    <div class="card-body" style="padding:10px 14px">
-      <div class="mode-tabs" id="mode-tabs">
-        <button type="button" class="mode-tab" data-mode="nueva" onclick="setMode('nueva')">New</button>
-        <button type="button" class="mode-tab" data-mode="combinada" onclick="setMode('combinada')">Combined</button>
-        <button type="button" class="mode-tab" data-mode="remanufacturada" onclick="setMode('remanufacturada')">Remanufactured</button>
-        <button type="button" class="mode-tab" data-mode="madera" onclick="setMode('madera')">Wood</button>
-      </div>
+<section class="hero" aria-label="Pallet preview">
+  <div class="hero-in">
+    <div class="hero-row">
+      <div class="hero-size" id="hero-size">—</div>
+    </div>
+    <div class="hero-cap" id="hero-cap"></div>
+    <svg class="pallet-svg" id="pallet-svg" viewBox="0 0 340 200" role="img" aria-label="Pallet top view"></svg>
+    <div class="modes" role="group" aria-label="Quote type">
+      <button type="button" class="mode-tab" data-mode="nueva" onclick="setMode('nueva')">New</button>
+      <button type="button" class="mode-tab" data-mode="combinada" onclick="setMode('combinada')">Combined</button>
+      <button type="button" class="mode-tab" data-mode="remanufacturada" onclick="setMode('remanufacturada')">Remanufactured</button>
+      <button type="button" class="mode-tab" data-mode="madera" onclick="setMode('madera')">Wood</button>
     </div>
   </div>
+</section>
 
-  <div class="card">
-    <div class="card-header">Order Information</div>
-    <div class="card-body" style="padding:10px 14px">
-      <div class="grid-2 mb10">
-        <div class="field"><label>Customer</label><input type="text" id="customer" placeholder="Customer name" autocomplete="off" style="font-size:18px;font-weight:600"></div>
-        <div class="field"><label>Date</label><input type="date" id="date"></div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
-        <div class="fp" data-modes="nueva combinada remanufacturada"><label>Qty (pallets)</label><input type="number" id="qty" min="1" placeholder="0" inputmode="numeric"></div>
-        <div class="fp"><label>Margin %</label><input type="number" id="margin" value="30" inputmode="decimal"></div>
-        <div class="fp"><label id="freight-label">Freight $</label><input type="number" id="freight" placeholder="0" inputmode="decimal"></div>
-      </div>
-    </div>
-  </div>
+<main class="page">
 
-  <div class="card">
-    <div class="card-header">Lumber Parameters</div>
-    <div class="card-body" style="padding:10px 14px">
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px">
-        <div class="fp" data-modes="nueva combinada madera"><label>$/BF</label><input type="number" id="lumber_price" value="0.665" step="0.001" inputmode="decimal"></div>
-        <div class="fp" data-modes="nueva combinada remanufacturada"><label>$/nail</label><input type="number" id="nail_price" value="0.009" step="0.001" inputmode="decimal"></div>
-        <div class="fp" data-modes="nueva combinada remanufacturada"><label>Nails/plt</label><input type="number" id="nails" value="0" inputmode="numeric"></div>
-        <div class="fp" data-modes="nueva combinada madera"><label>Waste %</label><input type="number" id="waste" value="15" inputmode="decimal"></div>
+  <section class="step">
+    <div class="step-h"><div class="step-n">1</div><div><h2>Customer</h2><p>Who it's for and how many</p></div></div>
+    <div class="stack">
+      <div class="f"><label for="customer">Customer name</label><input class="inp big" type="text" id="customer" placeholder="e.g. Toro" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="f"><label for="date">Date</label><input class="inp" type="date" id="date"></div>
+        <div class="f" data-modes="nueva combinada remanufacturada"><label for="qty">Pallets</label><input class="inp" type="number" id="qty" min="1" placeholder="1" inputmode="numeric"></div>
       </div>
-      <div style="height:0.5px;background:var(--border);margin:2px 0 7px"></div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">
-        <div class="fp" data-modes="nueva combinada remanufacturada"><label>Labor</label><input type="number" id="labor_cost" value="2.00" step="0.01" inputmode="decimal"></div>
-        <div class="fp"><label>Warehouse</label><input type="number" id="warehouse_cost" value="0.13" step="0.01" inputmode="decimal"></div>
-        <div class="fp"><label>HT</label><input type="number" id="ht_cost" value="0.30" step="0.01" inputmode="decimal"></div>
-        <div class="fp" data-modes="nueva combinada madera"><label>Cut & Saw $/BF</label><input type="number" id="cut_saw" value="0.23" step="0.01" inputmode="decimal"></div>
+      <div class="grid2">
+        <div class="f"><label for="margin">Margin</label><div class="adorn"><input class="inp has-suf" type="number" id="margin" value="30" inputmode="decimal"><span class="suf">%</span></div></div>
+        <div class="f"><label for="freight" id="freight-label">Freight</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="freight" placeholder="0" inputmode="decimal"></div></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <div class="card-header">Pallet Components</div>
-    <div class="card-body" style="padding-bottom:10px">
-      <div id="tbody"></div>
-      <button class="add-btn" onclick="addRow()">+ Add piece</button>
+  <section class="step">
+    <div class="step-h"><div class="step-n">2</div><div><h2 id="build-title">Build the pallet</h2><p>Tap a piece to change its size</p></div></div>
+    <div class="quick" role="group" aria-label="Add a piece">
+      <button type="button" class="chip" onclick="quickAdd('Deck Board')"><b>+</b> Deck board</button>
+      <button type="button" class="chip" onclick="quickAdd('Stringer')"><b>+</b> Stringer</button>
+      <button type="button" class="chip" onclick="quickAdd('Bottom Board')"><b>+</b> Bottom board</button>
+      <button type="button" class="chip" onclick="quickAdd('Lead Board')"><b>+</b> Lead board</button>
+      <button type="button" class="chip" onclick="quickAdd('Block')"><b>+</b> Block</button>
     </div>
-    <div class="bf-bar" data-modes="nueva combinada madera"><span id="lbl-totbf">Total BF / pallet:</span> <span id="total-bf">0.00</span></div>
-  </div>
+    <div id="tbody"></div>
+    <div class="tally" data-modes="nueva combinada madera"><span id="lbl-totbf">Board feet per pallet</span><b id="total-bf">0.00</b></div>
+  </section>
 
-  <div class="metrics">
-    <div class="metric"><div class="mlabel" id="lbl-cost">Cost/pallet</div><div class="mvalue" id="m-cost">$0.00</div></div>
-    <div class="metric hi"><div class="mlabel" id="lbl-sale">Sale/pallet</div><div class="mvalue" id="m-sale">$0.00</div></div>
-    <div class="metric"><div class="mlabel">Profit</div><div class="mvalue" id="m-profit">$0.00</div></div>
-  </div>
+  <details class="rates" id="rates">
+    <summary>
+      <div class="rs-main"><div class="rs-t">Rates</div><div class="rs-s" id="rates-sum"></div></div>
+      <span class="rs-edit"><span class="when-closed">Edit</span><span class="when-open">Hide</span></span>
+    </summary>
+    <div class="rates-body">
+      <div class="f" data-modes="nueva combinada madera"><label for="lumber_price">Lumber, per BF</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="lumber_price" value="0.665" step="0.001" inputmode="decimal"></div></div>
+      <div class="f" data-modes="nueva combinada madera"><label for="waste">Waste</label><div class="adorn"><input class="inp has-suf" type="number" id="waste" value="15" inputmode="decimal"><span class="suf">%</span></div></div>
+      <div class="f" data-modes="nueva combinada madera"><label for="cut_saw">Cut &amp; saw, per BF</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="cut_saw" value="0.23" step="0.01" inputmode="decimal"></div></div>
+      <div class="f" data-modes="nueva combinada remanufacturada"><label for="labor_cost">Labor</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="labor_cost" value="2.00" step="0.01" inputmode="decimal"></div></div>
+      <div class="f" data-modes="nueva combinada remanufacturada"><label for="nails">Nails per pallet</label><input class="inp" type="number" id="nails" value="0" inputmode="numeric"></div>
+      <div class="f" data-modes="nueva combinada remanufacturada"><label for="nail_price">Price per nail</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="nail_price" value="0.009" step="0.001" inputmode="decimal"></div></div>
+      <div class="f"><label for="warehouse_cost">Warehouse</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="warehouse_cost" value="0.13" step="0.01" inputmode="decimal"></div></div>
+      <div class="f"><label for="ht_cost">Heat treatment</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="ht_cost" value="0.30" step="0.01" inputmode="decimal"></div></div>
+    </div>
+  </details>
 
-  <div class="card">
-    <div class="card-header">Cost Breakdown (<span id="lbl-breakdown-suffix">per pallet</span>)</div>
-    <div class="card-body">
+  <section class="step">
+    <div class="step-h"><div class="step-n">3</div><div><h2>Price</h2><p>Cost breakdown <span id="lbl-breakdown-suffix">per pallet</span></p></div></div>
+    <div class="figs">
+      <div class="fig"><div class="k" id="lbl-cost">Cost per pallet</div><div class="v" id="m-cost">$0.00</div></div>
+      <div class="fig sell"><div class="k" id="lbl-sale">Sell per pallet</div><div class="v" id="m-sale">$0.00</div></div>
+      <div class="fig"><div class="k">Order profit</div><div class="v" id="m-profit">$0.00</div></div>
+    </div>
+    <div class="ledger">
       <div id="breakdown"></div>
-      <div class="tot-row"><span>Total order cost</span><span class="tv" id="total-cost">$0.00</span></div>
-      <div class="tot-row g"><span>Total sale</span><span class="tv" id="total-sale">$0.00</span></div>
+      <div class="totals">
+        <div class="li"><span>Order cost</span><span class="lead"></span><span id="total-cost">$0.00</span></div>
+        <div class="li sale"><span>Order total</span><span class="lead"></span><span id="total-sale">$0.00</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="dock-top">
+      <div><div class="dock-price" id="dock-price">$0.00</div><div class="dock-unit" id="dock-unit">per pallet</div></div>
+      <div class="dock-total"><span id="dock-qty">1 pallet</span><b id="dock-total">$0.00</b></div>
+    </div>
+    <div class="dock-btns">
+      <button class="btn btn-primary" onclick="openModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Send quote
+      </button>
+      <button class="btn btn-ink" onclick="handleExport()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Excel
+      </button>
+      <button class="btn btn-ghost" onclick="resetForm()">New</button>
     </div>
   </div>
-
 </div>
 
-<div class="actions">
-  <button class="btn btn-q" onclick="openModal()">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-    Customer quote
-  </button>
-  <button class="btn btn-export" onclick="handleExport()" title="Download Excel">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    Excel
-  </button>
-  <button class="btn btn-new" onclick="resetForm()" title="New quote">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-    New
-  </button>
-</div>
-
-<!-- MODAL -->
 <div class="mo" id="mo" onclick="closeOut(event)">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
     <div class="mhandle"></div>
-    <div class="mtitle" id="mtitle">Preview</div>
+    <div class="mtitle" id="mtitle">Customer quote</div>
+    <div class="msub">Review the message, then send it by WhatsApp or copy it.</div>
     <div class="mmsg" id="mmsg"></div>
     <div class="mbtns">
-      <button class="mbtn mbtn-wa" onclick="sendWA()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Open in WhatsApp
-      </button>
-      <button class="mbtn mbtn-c" onclick="copyMsg()">Copy text</button>
+      <button class="btn btn-primary" onclick="sendWA()">Open WhatsApp</button>
+      <button class="btn btn-ghost" onclick="copyMsg()">Copy text</button>
     </div>
-    <button class="mclose" onclick="closeModal()">Close</button>
+    <button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Close</button>
   </div>
 </div>
 
-<div class="toast" id="toast">Copied!</div>
+<div class="toast" id="toast" role="status">Copied</div>
 
 <script>
 const PIECES = ['Deck Board','Stringer','Block','Bottom Board','Lead Board'];
@@ -278,7 +360,6 @@ function getDims(piece){
     width: [3,3.5,4],
     length: [3,3.5,4,4.5,5,5.5,6,6.5,7]
   };
-  // fallback
   return {
     thick: [0.5,0.563,0.625,0.75,0.875,1,1.25,1.5,2,3,3.5,4],
     width: [3,3.5,4,4.5,5,5.5,6],
@@ -292,9 +373,11 @@ function range(start,end,step){
   return arr;
 }
 
-let rows=[], idc=0, curMsg='', mode='nueva';
+let rows=[], idc=0, curMsg='', mode='nueva', openId=null;
 const MODE_LABEL={nueva:'New',combinada:'Combined',remanufacturada:'Remanufactured',madera:'Wood'};
 const HABILITADA_SKUS={'3.5':{w:3.5,price:0.55},'5.5':{w:5.5,price:0.83}};
+const PIECE_DEFAULTS={'Deck Board':[0.625,3.5,40],'Bottom Board':[0.625,3.5,40],'Lead Board':[0.625,5.5,40],'Stringer':[1.25,3.5,48],'Block':[3.5,3.5,3.5]};
+const BOARD_PIECES=['Deck Board','Bottom Board','Lead Board'];
 
 function newRow(qty=1,piece='Deck Board',t=1,w=4,l=48){rows.push({id:idc++,qty,piece,t,w,l,cond:'new',rprice:0.20});}
 
@@ -306,9 +389,14 @@ function effCond(r){
   return 'new';
 }
 
+function $(id){return document.getElementById(id);}
+function setText(id,t){const e=$(id); if(e) e.textContent=t;}
+function money(v){return '$'+(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function num(v){return String(+(+v).toFixed(3));}
+
 function setMode(m){
   mode=m;
-  document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  document.querySelectorAll('.mode-tab').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
   applyModeVisibility();
   render();
   calc();
@@ -319,16 +407,18 @@ function applyModeVisibility(){
     const modes=el.dataset.modes.split(' ');
     el.style.display=modes.includes(mode)?'':'none';
   });
-  document.getElementById('freight-label').textContent = mode==='madera' ? 'Transporte $' : 'Freight $';
-  document.getElementById('lbl-totbf').textContent = mode==='madera' ? 'Total BF (order):' : 'Total BF / pallet:';
-  const badgeText={nueva:'New Pallet',combinada:'Combined Pallet',remanufacturada:'Remanufactured Pallet',madera:'Wood Order'};
-  document.getElementById('header-badge').textContent = badgeText[mode];
-  document.getElementById('lbl-cost').textContent = mode==='madera' ? 'Cost/BF' : 'Cost/pallet';
-  document.getElementById('lbl-sale').textContent = mode==='madera' ? 'Sale/BF' : 'Sale/pallet';
-  document.getElementById('lbl-breakdown-suffix').textContent = mode==='madera' ? 'per BF' : 'per pallet';
+  const wood=mode==='madera';
+  setText('freight-label', wood?'Transport':'Freight');
+  setText('lbl-totbf', wood?'Board feet, whole order':'Board feet per pallet');
+  const badgeText={nueva:'New pallet',combinada:'Combined pallet',remanufacturada:'Remanufactured pallet',madera:'Wood order'};
+  setText('header-badge', badgeText[mode]);
+  setText('lbl-cost', wood?'Cost per BF':'Cost per pallet');
+  setText('lbl-sale', wood?'Sell per BF':'Sell per pallet');
+  setText('lbl-breakdown-suffix', wood?'per board foot':'per pallet');
+  setText('dock-unit', wood?'per board foot':'per pallet');
+  setText('build-title', wood?'List the lumber':'Build the pallet');
 }
-function addRow(){newRow();render();calc();}
-function delRow(id){rows=rows.filter(r=>r.id!==id);render();calc();}
+
 function bf(t,w,l){return(parseFloat(t)*parseFloat(w)*parseFloat(l))/144;}
 function near(a,b){return Math.abs(Number(a)-Number(b))<0.001;}
 function inList(arr,v){return arr.some(d=>near(d,v));}
@@ -337,70 +427,139 @@ function dimOpts(arr,val,unit){
   const listed=inList(arr,val);
   let s='';
   arr.forEach(d=>{s+=`<option value="${d}" ${near(d,val)&&listed?'selected':''}>${d}${unit}</option>`;});
-  s+=`<option value="__c__" ${!listed?'selected':''}>Other...</option>`;
+  s+=`<option value="__c__" ${!listed?'selected':''}>Other…</option>`;
   return s;
 }
 
-// When piece changes, reset t/w/l to first valid value for new piece type
 function getDefaultDims(piece){
   const d=getDims(piece);
   return {t:d.thick[0], w:d.width[0], l:d.length[0]};
 }
 
+function isFlat(r){return effCond(r)!=='new';}
+function dimText(r){return `${num(r.t)} × ${num(r.w)} × ${num(r.l)} in`;}
+function eachText(r){return isFlat(r)?money(+r.rprice):bf(r.t,r.w,r.l).toFixed(2)+' BF';}
+function rowTotalText(r){return isFlat(r)?money(r.qty*r.rprice):(bf(r.t,r.w,r.l)*r.qty).toFixed(2)+' BF';}
+function woodColor(ec){return ec==='recycled'?'var(--weathered)':ec==='habilitada'?'var(--pine-lt)':'var(--pine)';}
+
+const CHEV='<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>';
+
 function render(){
-  const tb=document.getElementById('tbody');
-  tb.innerHTML='';
+  const list=$('tbody');
+  list.innerHTML='';
+  if(!rows.length){
+    list.innerHTML=`<p class="empty">No pieces yet. Use the buttons above to add ${mode==='madera'?'lumber':'deck boards and stringers'}.</p>`;
+    return;
+  }
+  const showCond=(mode==='nueva'||mode==='combinada');
   rows.forEach(r=>{
-    const b=bf(r.t,r.w,r.l);
     const ec=effCond(r);
-    const flat=(ec==='recycled'||ec==='habilitada');
-    const bfText=flat?'—':b.toFixed(2);
-    const tbfText=flat?'$'+(r.qty*r.rprice).toFixed(2):(b*r.qty).toFixed(2);
     const dims=getDims(r.piece);
     const tL=inList(dims.thick,r.t),wL=inList(dims.width,r.w),lL=inList(dims.length,r.l);
-    const showCondToggle=(mode==='nueva'||mode==='combinada');
-    const card=document.createElement('div');
-    card.className='comp-card';
-    card.dataset.id=r.id;
-    card.innerHTML=`
-      <div class="comp-row1">
-        <select class="ts comp-piece" onchange="pieceChange(${r.id},this.value)">${PIECES.map(p=>`<option ${p===r.piece?'selected':''}>${p}</option>`).join('')}</select>
-        <input class="ti comp-qty" type="number" min="1" value="${r.qty}" inputmode="numeric" oninput="sf(${r.id},'qty',this.value)">
-        <button class="del-btn" onclick="delRow(${r.id})">×</button>
-      </div>
-      ${showCondToggle?`
-      <div class="comp-cond">
-        <select class="ts cond-ts" onchange="condChange(${r.id},this.value)"><option value="new" ${r.cond!=='recycled'&&r.cond!=='habilitada'?'selected':''}>New</option>${mode==='combinada'?`<option value="recycled" ${r.cond==='recycled'?'selected':''}>Recycled</option>`:''}<option value="habilitada" ${r.cond==='habilitada'?'selected':''}>Pre-Cut</option></select>
-        ${effCond(r)==='recycled'?`<input class="ci" type="number" step="0.01" min="0" value="${r.rprice}" inputmode="decimal" placeholder="$/pc" oninput="rp(${r.id},this.value)">`:''}
-        ${effCond(r)==='habilitada'?`<select class="ts cond-ts" onchange="habilitadaChange(${r.id},this.value)"><option value="3.5" ${near(r.w,3.5)?'selected':''}>3.5" — $0.55</option><option value="5.5" ${near(r.w,5.5)?'selected':''}>5.5" — $0.83</option></select><input class="ci" type="number" step="0.01" min="0" value="${r.rprice}" inputmode="decimal" placeholder="$/pc" oninput="rp(${r.id},this.value)">`:''}
-      </div>`:''}
-      <div class="comp-dims">
-        <div class="dim-f"><label>Thick.</label>
-          <select class="ts" data-rid="${r.id}" data-f="t" onchange="dc(this)">${dimOpts(dims.thick,r.t,'"')}</select>
-          ${!tL?`<input class="ci" type="number" step="0.001" min="0.001" value="${r.t}" inputmode="decimal" oninput="cd(${r.id},'t',this.value)">`:''}
-        </div>
-        <div class="dim-f"><label>Width</label>
-          <select class="ts" data-rid="${r.id}" data-f="w" onchange="dc(this)">${dimOpts(dims.width,r.w,'"')}</select>
-          ${!wL?`<input class="ci" type="number" step="0.001" min="0.001" value="${r.w}" inputmode="decimal" oninput="cd(${r.id},'w',this.value)">`:''}
-        </div>
-        <div class="dim-f"><label>Length</label>
-          <select class="ts" data-rid="${r.id}" data-f="l" onchange="dc(this)">${dimOpts(dims.length,r.l,'"')}</select>
-          ${!lL?`<input class="ci" type="number" step="0.001" min="0.001" value="${r.l}" inputmode="decimal" oninput="cd(${r.id},'l',this.value)">`:''}
-        </div>
-      </div>
-      <div class="comp-foot">
-        <span>BF: <span id="bf${r.id}">${bfText}</span></span>
-        <span class="bf-bold">${flat?'Price':'Total BF'}: <span id="tbf${r.id}">${tbfText}</span></span>
+    const open=r.id===openId;
+    const tag=ec==='recycled'?'<span class="tag tag-rec">Recycled</span>':ec==='habilitada'?'<span class="tag tag-pre">Pre-Cut</span>':'';
+    const el=document.createElement('div');
+    el.className='board'+(open?' open':'');
+    el.dataset.id=r.id;
+    el.style.setProperty('--wood',woodColor(ec));
+    const condSeg=showCond?`
+      <div class="seg" role="group" aria-label="Lumber type">
+        <button type="button" class="${ec==='new'?'on':''}" onclick="condChange(${r.id},'new')">New</button>
+        ${mode==='combinada'?`<button type="button" class="${ec==='recycled'?'on':''}" onclick="condChange(${r.id},'recycled')">Recycled</button>`:''}
+        <button type="button" class="${ec==='habilitada'?'on':''}" onclick="condChange(${r.id},'habilitada')">Pre-Cut</button>
+      </div>`:'';
+    const priceField=`<div class="f mb"><label for="rp${r.id}">Price per piece</label><div class="adorn"><span class="pre">$</span><input class="inp" id="rp${r.id}" type="number" step="0.01" min="0" inputmode="decimal" value="${r.rprice}" oninput="rp(${r.id},this.value)"></div></div>`;
+    const preCut=ec==='habilitada'?`
+      <div class="seg" role="group" aria-label="Pre-cut size">
+        <button type="button" class="${near(r.w,3.5)?'on':''}" onclick="habilitadaChange(${r.id},'3.5')">3.5 in<small>$0.55</small></button>
+        <button type="button" class="${near(r.w,5.5)?'on':''}" onclick="habilitadaChange(${r.id},'5.5')">5.5 in<small>$0.83</small></button>
+      </div>${priceField}`:'';
+    const dimField=(f,label,arr,val,listed)=>`
+      <div class="f"><label for="d${f}${r.id}">${label}</label>
+        <select class="inp" id="d${f}${r.id}" data-rid="${r.id}" data-f="${f}" onchange="dc(this)">${dimOpts(arr,val,'"')}</select>
+        ${!listed?`<input class="inp ci" type="number" step="0.001" min="0.001" value="${val}" inputmode="decimal" aria-label="${label} in inches" oninput="cd(${r.id},'${f}',this.value)">`:''}
       </div>`;
-    tb.appendChild(card);
+    el.innerHTML=`
+      <button type="button" class="board-head" aria-expanded="${open}" onclick="toggleRow(${r.id})">
+        <span class="bh-main"><span class="bh-name">${r.piece}</span>${tag}<span class="bh-dims" id="dims${r.id}">${dimText(r)}</span></span>
+        <span class="bh-right"><span class="bh-qty" id="q${r.id}">×${r.qty}</span><span class="bh-tot" id="tbf${r.id}">${rowTotalText(r)}</span></span>
+        ${CHEV}
+      </button>
+      <div class="board-body">
+        <div class="row-2">
+          <div class="f"><label for="pc${r.id}">Piece</label>
+            <select class="inp" id="pc${r.id}" onchange="pieceChange(${r.id},this.value)">${PIECES.map(p=>`<option ${p===r.piece?'selected':''}>${p}</option>`).join('')}</select>
+          </div>
+          <div class="f"><label for="qi${r.id}">${mode==='madera'?'Pieces':'Per pallet'}</label>
+            <div class="stepper">
+              <button type="button" aria-label="One less" onclick="stepQty(${r.id},-1)">−</button>
+              <input id="qi${r.id}" type="number" min="1" inputmode="numeric" value="${r.qty}" oninput="sf(${r.id},'qty',this.value)">
+              <button type="button" aria-label="One more" onclick="stepQty(${r.id},1)">+</button>
+            </div>
+          </div>
+        </div>
+        ${condSeg}
+        ${ec==='recycled'?priceField:''}
+        ${preCut}
+        <div class="dims">
+          ${dimField('t','Thick',dims.thick,r.t,tL)}
+          ${dimField('w','Width',dims.width,r.w,wL)}
+          ${dimField('l','Length',dims.length,r.l,lL)}
+        </div>
+        <div class="board-foot">
+          <span>Each: <b id="bf${r.id}">${eachText(r)}</b></span>
+          <span class="bf-acts">
+            <button type="button" class="link-btn del" onclick="delRow(${r.id})">Remove</button>
+            <button type="button" class="link-btn done" onclick="toggleRow(${r.id})">Done</button>
+          </span>
+        </div>
+      </div>`;
+    list.appendChild(el);
   });
+}
+
+function focusRow(id){
+  const el=document.querySelector(`.board[data-id="${id}"]`);
+  if(el) el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function toggleRow(id){
+  openId=(openId===id)?null:id;
+  render();
+  if(openId!==null) focusRow(openId);
+}
+
+function quickAdd(piece){
+  const same=[...rows].reverse().find(r=>r.piece===piece);
+  let t,w,l,cond='new',rprice=0.20;
+  if(same){({t,w,l,cond,rprice}=same);}
+  else{
+    [t,w,l]=PIECE_DEFAULTS[piece];
+    if(BOARD_PIECES.includes(piece)){
+      const anyBoard=rows.find(r=>BOARD_PIECES.includes(r.piece));
+      if(anyBoard) l=anyBoard.l;
+    }
+  }
+  rows.push({id:idc++,qty:1,piece,t,w,l,cond,rprice});
+  openId=idc-1;
+  render(); calc();
+  focusRow(openId);
+}
+
+function addRow(){quickAdd('Deck Board');}
+function delRow(id){rows=rows.filter(r=>r.id!==id); if(openId===id) openId=null; render();calc();}
+
+function stepQty(id,d){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  r.qty=Math.max(1,(parseInt(r.qty)||1)+d);
+  const inp=$('qi'+id); if(inp) inp.value=r.qty;
+  rbf(r); calc();
 }
 
 function pieceChange(id, val){
   const r=rows.find(x=>x.id===id); if(!r) return;
   r.piece=val;
-  // reset dims to defaults for new piece type
-  const def=getDefaultDims(val);
+  const def=PIECE_DEFAULTS[val]?{t:PIECE_DEFAULTS[val][0],w:PIECE_DEFAULTS[val][1],l:PIECE_DEFAULTS[val][2]}:getDefaultDims(val);
   r.t=def.t; r.w=def.w; r.l=def.l;
   render(); calc();
 }
@@ -437,7 +596,7 @@ function dc(sel){
   if(sel.value==='__c__'){
     if(!inp){
       inp=document.createElement('input');
-      inp.type='number';inp.className='ci';inp.step='0.01';inp.min='0.01';
+      inp.type='number';inp.className='inp ci';inp.step='0.01';inp.min='0.01';
       inp.inputMode='decimal';inp.placeholder='e.g. 5.5';
       inp.oninput=()=>cd(id,field,inp.value);
       cell.appendChild(inp);
@@ -463,12 +622,10 @@ function sf(id,field,val){
 }
 
 function rbf(r){
-  const b=bf(r.t,r.w,r.l);
-  const flat=(effCond(r)==='recycled'||effCond(r)==='habilitada');
-  const e1=document.getElementById('bf'+r.id);
-  const e2=document.getElementById('tbf'+r.id);
-  if(e1)e1.textContent=flat?'—':b.toFixed(2);
-  if(e2)e2.textContent=flat?'$'+(r.qty*r.rprice).toFixed(2):(b*r.qty).toFixed(2);
+  setText('bf'+r.id, eachText(r));
+  setText('tbf'+r.id, rowTotalText(r));
+  setText('dims'+r.id, dimText(r));
+  setText('q'+r.id, '×'+r.qty);
 }
 
 function gv(id){return parseFloat(document.getElementById(id).value)||0;}
@@ -518,33 +675,124 @@ function computeQuote(){
   return {qty,margin,totBF,newBF,recycledBF,recycledCost,habilitadaCost,cost,price,items,divisor:d,unit,freight};
 }
 
+function ratesSummary(){
+  const parts=[];
+  if(mode!=='remanufacturada') parts.push(`Lumber $${num(gv('lumber_price'))}/BF`, `waste ${num(gv('waste'))}%`, `cut & saw $${num(gv('cut_saw'))}`);
+  if(mode!=='madera') parts.push(`labor $${gv('labor_cost').toFixed(2)}`);
+  parts.push(`warehouse $${gv('warehouse_cost').toFixed(2)}`, `HT $${gv('ht_cost').toFixed(2)}`);
+  return parts.join(', ');
+}
+
 function calc(){
   const q=computeQuote();
-  document.getElementById('total-bf').textContent=q.newBF.toFixed(2);
-  // update pallet size badge
-  const _sizeEl=document.getElementById('pallet-size-badge');
-  if(_sizeEl){
-    if(mode==='madera'){
-      _sizeEl.style.display='none';
-    } else {
-      const _str=rows.find(r=>r.piece==='Stringer');
-      const _db=rows.find(r=>r.piece==='Deck Board');
-      const _l=_str?_str.l:null, _w=_db?_db.l:null;
-      if(_l||_w){
-        _sizeEl.textContent=`${_l||'—'}" × ${_w||'—'}"`;
-        _sizeEl.style.display='block';
-      } else {
-        _sizeEl.style.display='none';
-      }
+  setText('total-bf', q.newBF.toFixed(2));
+  setText('m-cost', money(q.cost));
+  setText('m-sale', money(q.price));
+  setText('m-profit', money((q.price-q.cost)*q.divisor));
+  setText('total-cost', money(q.cost*q.divisor));
+  setText('total-sale', money(q.price*q.divisor));
+  $('breakdown').innerHTML=q.items.map(([l,v])=>
+    `<div class="li"><span>${l}</span><span class="lead"></span><span class="lv">${money(v)}</span></div>`).join('');
+  setText('dock-price', money(q.price));
+  setText('dock-total', money(q.price*q.divisor));
+  setText('dock-qty', mode==='madera'?`${q.newBF.toFixed(1)} BF order`:`${q.qty} pallet${q.qty==1?'':'s'}`);
+  setText('rates-sum', ratesSummary());
+  drawPallet(q);
+}
+
+/* ── live pallet drawing (top view, length across) ── */
+const WOOD={new:['#E2C28F','#B8915A'],recycled:['#B9B0A2','#8E8577'],habilitada:['#F3E3C4','#D2B482']};
+function drawPallet(q){
+  const svg=$('pallet-svg');
+  const VW=340,VH=200;
+  let out='';
+  const pieces=rows.reduce((s,r)=>s+r.qty,0);
+
+  if(mode==='madera'){
+    const shown=rows.slice(0,7);
+    if(!shown.length){svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);svg.innerHTML=`<text x="170" y="100" text-anchor="middle" class="svg-empty">Add lumber to see the order</text>`;}
+    else{
+      const maxL=Math.max(...shown.map(r=>r.l));
+      const s=(VW-24)/maxL;
+      let y=VH-6;
+      shown.forEach(r=>{
+        const h=Math.max(13,Math.min(26,r.t*14)), w=r.l*s, x=(VW-w)/2, [fill,dk]=WOOD.new;
+        y-=h+5;
+        out+=`<rect x="${x+2}" y="${y+2}" width="${w}" height="${h}" rx="2" fill="rgba(0,0,0,.35)"/>`;
+        out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" stroke="${dk}"/>`;
+        out+=`<line x1="${x+6}" y1="${y+h*.35}" x2="${x+w-6}" y2="${y+h*.35}" stroke="rgba(110,75,35,.28)"/>`;
+        out+=`<line x1="${x+12}" y1="${y+h*.7}" x2="${x+w-20}" y2="${y+h*.7}" stroke="rgba(110,75,35,.2)"/>`;
+        if(h>=13) out+=`<text x="${x+8}" y="${y+h/2+4}" style="font:700 11px Archivo,sans-serif;fill:#2A2826">${r.qty} × ${num(r.t)} × ${num(r.w)} × ${num(r.l)}</text>`;
+      });
+      svg.innerHTML=out;
+      const top=Math.max(0,y-6);
+      svg.setAttribute('viewBox',`0 ${top} ${VW} ${VH-top}`);
     }
+    const sz=`${q.newBF.toFixed(1)} BF`;
+    setText('hero-size', sz); setText('top-size', sz);
+    setText('hero-cap', `Lumber order, ${pieces} piece${pieces===1?'':'s'}`);
+    svg.setAttribute('aria-label', `Lumber order, ${pieces} pieces, ${sz}`);
+    return;
   }
-  document.getElementById('m-cost').textContent='$'+q.cost.toFixed(2);
-  document.getElementById('m-sale').textContent='$'+q.price.toFixed(2);
-  document.getElementById('m-profit').textContent='$'+((q.price-q.cost)*q.divisor).toFixed(2);
-  document.getElementById('total-cost').textContent='$'+(q.cost*q.divisor).toFixed(2);
-  document.getElementById('total-sale').textContent='$'+(q.price*q.divisor).toFixed(2);
-  document.getElementById('breakdown').innerHTML=q.items.map(([l,v])=>
-    `<div class="bd-item"><span class="bl">${l}</span><span class="bv">$${v.toFixed(2)}</span></div>`).join('');
+
+  const str=rows.filter(r=>r.piece==='Stringer');
+  const decks=rows.filter(r=>r.piece==='Deck Board'||r.piece==='Lead Board');
+  const blocks=rows.filter(r=>r.piece==='Block');
+  if(!str.length&&!decks.length){
+    svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+    svg.innerHTML=`<text x="170" y="100" text-anchor="middle" class="svg-empty">Add deck boards and stringers to see the pallet</text>`;
+    setText('hero-size','—'); setText('top-size','');
+    setText('hero-cap','');
+    return;
+  }
+  const L=str.length?str[0].l:(blocks.length?48:48);
+  const W=decks.length?decks[0].l:40;
+  const pad=4, s=Math.min((VW-2*pad)/L,(VH-2*pad)/W);
+  const ox=(VW-L*s)/2, oy=(VH-W*s)/2;
+  const X=v=>(ox+v*s).toFixed(2), Y=v=>(oy+v*s).toFixed(2), S=v=>(v*s).toFixed(2);
+
+  // supports: stringers (or a 3×3 block grid)
+  const support=[];
+  const strI=[]; str.forEach(r=>{for(let i=0;i<Math.min(r.qty,12);i++)strI.push(r);});
+  strI.forEach((r,i)=>{
+    const n=strI.length, t=r.t, y=n===1?(W-t)/2:i*(W-t)/(n-1);
+    support.push(y+t/2);
+    const [,dk]=WOOD[effCond(r)];
+    out+=`<rect x="${X(0)}" y="${Y(y)}" width="${S(L)}" height="${Math.max(t*s,2).toFixed(2)}" fill="${dk}" stroke="rgba(0,0,0,.25)"/>`;
+  });
+  if(!strI.length&&blocks.length){
+    const b=blocks[0], bw=b.w, bl=b.l;
+    [0,(W-bl)/2,W-bl].forEach(y=>{
+      support.push(y+bl/2);
+      [0,(L-bw)/2,L-bw].forEach(x=>{out+=`<rect x="${X(x)}" y="${Y(y)}" width="${S(bw)}" height="${S(bl)}" fill="${WOOD[effCond(b)][1]}" stroke="rgba(0,0,0,.25)"/>`;});
+    });
+  }
+
+  // deck boards: lead boards on the ends, the rest evenly spaced
+  const leads=[],mids=[];
+  decks.forEach(r=>{for(let i=0;i<Math.min(r.qty,40);i++)(r.piece==='Lead Board'?leads:mids).push(r);});
+  const seq=leads.length?[leads[0],...mids,...leads.slice(1)]:mids;
+  const sum=seq.reduce((a,r)=>a+r.w,0), k=sum>L?L/sum:1, m=seq.length;
+  const gap=m>1?Math.max(0,(L-sum*k)/(m-1)):0;
+  let x=m===1?(L-sum*k)/2:0;
+  seq.forEach(r=>{
+    const bw=r.w*k, [fill,dk]=WOOD[effCond(r)];
+    out+=`<rect x="${(ox+x*s+2).toFixed(2)}" y="${(oy+2).toFixed(2)}" width="${S(bw)}" height="${S(W)}" fill="rgba(0,0,0,.32)"/>`;
+    out+=`<rect x="${X(x)}" y="${Y(0)}" width="${S(bw)}" height="${S(W)}" fill="${fill}" stroke="${dk}" stroke-width="1"/>`;
+    [.32,.68].forEach((f,j)=>{out+=`<line x1="${X(x+bw*f)}" y1="${Y(j?W*.06:0)}" x2="${X(x+bw*f)}" y2="${Y(j?W:W*.92)}" stroke="rgba(110,75,35,.22)"/>`;});
+    support.forEach(cy=>{[.3,.7].forEach(f=>{out+=`<circle cx="${X(x+bw*f)}" cy="${Y(cy)}" r="1.5" fill="#4A433B"/>`;});});
+    x+=bw+gap;
+  });
+  svg.innerHTML=out;
+  svg.setAttribute('viewBox',`0 ${(oy-pad).toFixed(2)} ${VW} ${(W*s+2*pad+2).toFixed(2)}`);
+
+  const sz=`${str.length?num(L)+'"':'—'} × ${decks.length?num(W)+'"':'—'}`;
+  setText('hero-size', sz);
+  setText('top-size', `${str.length?num(L):'—'}×${decks.length?num(W):'—'}`);
+  const nb=seq.length, ns=strI.length;
+  const cap=`${nb} deck board${nb===1?'':'s'} on ${ns?`${ns} stringer${ns===1?'':'s'}`:(blocks.length?'blocks':'no stringers yet')}`;
+  setText('hero-cap', cap);
+  svg.setAttribute('aria-label', `Pallet top view, ${sz}, ${cap}`);
 }
 
 function buildMsg(){
@@ -561,20 +809,40 @@ function buildMsg(){
 
 function openModal(){
   curMsg=buildMsg();
-  document.getElementById('mtitle').textContent='Customer Quote';
-  document.getElementById('mmsg').textContent=curMsg;
-  document.getElementById('mo').classList.add('open');
+  $('mmsg').textContent=curMsg;
+  $('mo').classList.add('open');
 }
-function closeModal(){document.getElementById('mo').classList.remove('open');}
-function closeOut(e){if(e.target===document.getElementById('mo'))closeModal();}
+function closeModal(){$('mo').classList.remove('open');}
+function closeOut(e){if(e.target===$('mo'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 function sendWA(){window.open('https://wa.me/?text='+encodeURIComponent(curMsg),'_blank');}
 function copyMsg(){
-  if(navigator.clipboard){navigator.clipboard.writeText(curMsg).then(showToast);}
-  else{const ta=document.createElement('textarea');ta.value=curMsg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast();}
+  if(navigator.clipboard){navigator.clipboard.writeText(curMsg).then(()=>showToast2('Copied'));}
+  else{const ta=document.createElement('textarea');ta.value=curMsg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast2('Copied');}
 }
-function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function showToast(){showToast2('Copied');}
 
 function handleExport(){ exportQuote().catch(e=>{ console.error(e); showToast2('Error generating Excel'); }); }
+
+/* Render the live pallet drawing to a PNG so it can go into the Excel quote. */
+async function palletPNG(){
+  const svg=$('pallet-svg');
+  if(!svg||!svg.querySelector('rect')) return null;
+  const vb=svg.viewBox.baseVal, k=3;
+  const clone=svg.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  clone.setAttribute('width',vb.width*k);
+  clone.setAttribute('height',vb.height*k);
+  const xml=new XMLSerializer().serializeToString(clone);
+  const img=new Image();
+  await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);});
+  const c=document.createElement('canvas');
+  c.width=Math.round(vb.width*k); c.height=Math.round(vb.height*k);
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(img,0,0,c.width,c.height);
+  return {base64:c.toDataURL('image/png'),w:vb.width,h:vb.height};
+}
 
 async function exportQuote(){
   const q=computeQuote();
@@ -603,7 +871,7 @@ async function exportQuote(){
     {width:12},{width:12},{width:12},{width:16},{width:16}
   ];
 
-  const BRAND='7A1515',BMID='9B1C1C',BLIGHT='FBE1E1',
+  const BRAND='B03537',BMID='8E2729',BLIGHT='F6E3E3',
         GHDR='F1F5F9',GALT='FAFAFA',GTXT='475569';
   const thin={style:'thin',color:{argb:'FFE0E0E0'}};
   const bdr={top:thin,left:thin,bottom:thin,right:thin};
@@ -767,6 +1035,22 @@ async function exportQuote(){
   }
   ws.getRow(r).height=6; r++;
 
+  // PALLET TOP VIEW — the same drawing the app shows, as a picture
+  let pic=null;
+  try{ pic=await palletPNG(); }catch(e){ console.warn('Pallet drawing not added to Excel',e); }
+  if(pic){
+    ws.getRow(r).height=18;
+    mg(ws,r,2,10,{val:mode==='madera'?'LUMBER ORDER':'PALLET TOP VIEW',bold:true,size:8,color:GTXT,bg:GHDR});
+    r++;
+    const imgW=520, imgH=Math.round(imgW*pic.h/pic.w);
+    const rowPts=18, nRows=Math.ceil((imgH*0.75+8)/rowPts);
+    for(let i=0;i<nRows;i++) ws.getRow(r+i).height=rowPts;
+    const imgId=wb.addImage({base64:pic.base64,extension:'png'});
+    ws.addImage(imgId,{tl:{col:1.15,row:r-1+0.2},ext:{width:imgW,height:imgH}});
+    r+=nRows;
+    ws.getRow(r).height=6; r++;
+  }
+
   // now that totRow is known, fill in J5 — a plain Qty input for pallet modes,
   // or a live link to the Total Board Feet banner for Wood mode
   if(mode==='madera'){
@@ -890,29 +1174,29 @@ function showToast2(msg){
   const t=document.getElementById('toast');
   t.textContent=msg;
   t.classList.add('show');
-  setTimeout(()=>{t.classList.remove('show');t.textContent='Copied!';},2500);
+  setTimeout(()=>{t.classList.remove('show');t.textContent='Copied';},2500);
 }
 
+
 function resetForm(){
-  document.getElementById('customer').value='';
-  document.getElementById('qty').value='';
-  rows=[];idc=0;
+  $('customer').value='';
+  $('qty').value='';
+  rows=[];idc=0;openId=null;
   newRow(1,'Deck Board',0.625,3.5,40);
   newRow(1,'Bottom Board',0.625,3.5,40);
   newRow(1,'Stringer',1.25,3.5,48);
   render();calc();
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-document.getElementById('date').value=new Date().toISOString().split('T')[0];
+$('date').value=new Date().toISOString().split('T')[0];
 ['lumber_price','nail_price','nails','waste','qty','margin','freight','labor_cost','warehouse_cost','ht_cost','cut_saw'].forEach(id=>{
-  document.getElementById(id).addEventListener('input',calc);
+  $(id).addEventListener('input',calc);
 });
 newRow(1,'Deck Board',0.625,3.5,40);
 newRow(1,'Bottom Board',0.625,3.5,40);
 newRow(1,'Stringer',1.25,3.5,48);
-document.querySelector('.mode-tab[data-mode="nueva"]').classList.add('active');
-applyModeVisibility();
-render();calc();
+setMode('nueva');
 </script>
 </body>
 </html>
