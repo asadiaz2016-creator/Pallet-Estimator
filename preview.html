@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CCP Estimator">
+<meta name="theme-color" content="#2A2826">
+<title>Pallet Estimator — CCP</title>
+<link rel="icon" type="image/png" href="estimator-icons/favicon.png">
+<link rel="apple-touch-icon" href="estimator-icons/apple-icon.png">
+<link rel="manifest" href="estimator-icons/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Stencil+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --yard:#E3E2DD;      /* warehouse concrete */
+  --ink:#2A2826;       /* stencil paint */
+  --ink-2:#3A3633;
+  --ink-soft:#BDB7AE;
+  --brick:#B03537;     /* CCP red */
+  --brick-dk:#8E2729;
+  --pine:#E2C28F;      /* fresh-cut pine */
+  --pine-dk:#A9824C;
+  --pine-lt:#F3E3C4;
+  --weathered:#B9B0A2; /* reclaimed wood */
+  --paper:#FCFBF8;
+  --muted:#6B675F;
+  --line:#CFCCC4;
+  --r-lg:16px;--r:11px;--r-sm:8px;
+  --display:'Big Shoulders Stencil Display','Archivo',sans-serif;
+  --text:'Archivo',system-ui,-apple-system,sans-serif;
+}
+html{background:var(--ink)}
+body{min-height:100vh;background:var(--yard);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(176,53,55,.45);outline-offset:2px}
+
+/* ── top bar ───────────────────────────── */
+.topbar{position:sticky;top:0;z-index:50;background:var(--ink);color:#fff;display:flex;align-items:center;gap:11px;padding:10px max(16px,calc((100% - 620px)/2 + 16px));padding-top:calc(10px + env(safe-area-inset-top))}
+.topbar img{width:34px;height:34px;border-radius:8px;flex-shrink:0;background:#fff}
+.tb-title{font-weight:700;font-size:16px;line-height:1.15}
+.tb-sub{font-size:12px;color:var(--ink-soft)}
+.top-size{margin-left:auto;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.02em;color:var(--pine)}
+
+/* ── hero: the pallet itself ───────────── */
+.hero{background:var(--ink);color:#fff;padding:8px 16px 20px}
+.hero-in{max-width:620px;margin:0 auto}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero-size{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,84px);white-space:nowrap;line-height:.85;letter-spacing:.01em;color:var(--pine)}
+.hero-kind{font-size:13px;font-weight:600;color:#fff;background:var(--brick);border-radius:999px;padding:5px 11px;white-space:nowrap;margin-bottom:6px}
+.hero-cap{color:var(--ink-soft);font-size:14px;margin-top:6px}
+.pallet-svg{display:block;width:100%;height:auto;max-height:46vh;margin:16px 0 18px}
+.svg-empty{fill:var(--ink-soft);font:500 13px var(--text)}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--ink-2);padding:4px;border-radius:var(--r)}
+.mode-tab{border:0;background:transparent;color:#D8D2C8;font-weight:600;font-size:14px;font-stretch:78%;padding:11px 2px;border-radius:var(--r-sm);transition:background .15s,color .15s}
+.mode-tab:hover{color:#fff}
+.mode-tab.active{background:var(--brick);color:#fff}
+
+/* ── page & steps ─────────────────────── */
+.page{max-width:620px;margin:0 auto;padding:26px 16px calc(176px + env(safe-area-inset-bottom))}
+.step{margin-bottom:34px}
+.step-h{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.step-n{font-family:var(--display);font-weight:800;font-size:46px;line-height:.75;color:var(--brick);width:30px;text-align:center}
+.step-h h2{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.step-h p{font-size:14px;color:var(--muted)}
+
+/* ── fields ───────────────────────────── */
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f label{font-size:13px;font-weight:600;color:var(--muted)}
+.inp{height:50px;width:100%;border:1.5px solid var(--line);border-radius:var(--r);background:var(--paper);padding:0 14px;font-size:17px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.inp:focus{outline:none;border-color:var(--brick);box-shadow:0 0 0 3px rgba(176,53,55,.15)}
+.inp::placeholder{color:#A8A39A;font-weight:400}
+.inp.big{height:58px;font-size:21px;font-weight:700}
+select.inp{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%236B675F' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.adorn{position:relative}
+.adorn .pre,.adorn .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+.adorn .pre{left:14px}
+.adorn .suf{right:14px}
+.adorn .pre+.inp{padding-left:29px}
+.adorn .inp.has-suf{padding-right:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stack>*+*{margin-top:12px}
+
+/* ── build: quick add ─────────────────── */
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1.5px dashed var(--pine-dk);background:transparent;font-weight:600;font-size:14px;padding:9px 13px 9px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+.chip:hover,.chip:active{background:var(--pine-lt)}
+.chip b{color:var(--brick);font-size:17px;line-height:1}
+
+/* ── build: one row per piece, drawn like a board ── */
+.board{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden;scroll-margin:80px 0 190px}
+.board::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background-color:var(--wood,var(--pine));background-image:repeating-linear-gradient(180deg,transparent 0 9px,rgba(110,75,35,.28) 9px 10px,transparent 10px 23px,rgba(110,75,35,.18) 23px 24px)}
+.board.open{border-color:var(--ink)}
+.board-head{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:13px 14px 13px 24px}
+.bh-main{flex:1;min-width:0}
+.bh-name{font-weight:700;font-size:16px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:7px;vertical-align:2px}
+.tag-rec{background:#E4DFD6;color:#5A5348}
+.tag-pre{background:var(--pine-lt);color:#7A5426}
+.bh-dims{display:block;font-size:14px;color:var(--muted);margin-top:1px}
+.bh-right{text-align:right;flex-shrink:0}
+.bh-qty{display:block;font-family:var(--display);font-weight:800;font-size:28px;line-height:.95}
+.bh-tot{display:block;font-size:12px;color:var(--muted)}
+.chev{width:18px;height:18px;flex-shrink:0;color:var(--muted);transition:transform .2s}
+.board.open .chev{transform:rotate(180deg)}
+.board-body{display:none;padding:2px 14px 14px 24px}
+.board.open .board-body{display:block}
+.row-2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-bottom:14px}
+.stepper{display:flex;align-items:center;height:50px;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.stepper button{width:42px;height:100%;border:0;background:none;font-size:23px;line-height:1;color:var(--ink)}
+.stepper button:active{background:var(--pine-lt)}
+.stepper input{width:46px;height:100%;border:0;background:none;text-align:center;font-size:18px;font-weight:700;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{outline:none;background:var(--pine-lt)}
+.seg{display:flex;gap:4px;background:#ECEAE5;padding:4px;border-radius:var(--r);margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:var(--r-sm);font-weight:600;font-size:14px;color:var(--muted);line-height:1.2}
+.seg button small{display:block;font-size:12px;font-weight:500}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(42,40,38,.22)}
+.mb{margin-bottom:14px}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.dims .inp{height:46px;font-size:16px;padding-left:11px}
+.dims select.inp{padding-right:26px;background-position:right 9px center}
+.dims .ci{margin-top:6px;height:42px}
+.board-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+.board-foot b{color:var(--ink)}
+.bf-acts{display:flex;gap:6px}
+.link-btn{border:0;background:none;font-weight:600;font-size:14px;padding:8px 6px}
+.link-btn.del{color:var(--brick)}
+.link-btn.done{color:var(--ink);background:#ECEAE5;border-radius:var(--r-sm);padding:8px 14px}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--r);font-size:15px}
+.tally{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 0;font-size:15px;color:var(--muted)}
+.tally b{font-size:19px;color:var(--ink)}
+
+/* ── rates (rarely changed, folded away) ── */
+details.rates{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);margin-bottom:34px}
+details.rates summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer}
+details.rates summary::-webkit-details-marker{display:none}
+.rs-main{flex:1;min-width:0}
+.rs-t{font-weight:700;font-size:16px}
+.rs-s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-edit{font-size:14px;font-weight:600;color:var(--brick)}
+details.rates[open] .rs-edit{color:var(--muted)}
+.when-open{display:none}
+details.rates[open] .when-open{display:inline}
+details.rates[open] .when-closed{display:none}
+.rates-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 16px 16px}
+
+/* ── price ────────────────────────────── */
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.fig{padding:12px 12px 13px;border-radius:var(--r);background:var(--paper);border:1.5px solid var(--line)}
+.fig .k{font-size:13px;font-weight:600;color:var(--muted)}
+.fig .v{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.fig.sell{background:var(--ink);border-color:var(--ink);color:#fff}
+.fig.sell .k{color:var(--ink-soft)}
+.fig.sell .v{color:var(--pine)}
+.ledger{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:8px 16px 14px}
+.ledger-t{font-size:13px;font-weight:600;color:var(--muted);padding:6px 0 4px}
+.li{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:15px}
+.li .lead{flex:1;border-bottom:1.5px dotted #C3BFB6;transform:translateY(-4px)}
+.li .lv{font-weight:600}
+.totals{border-top:2px solid var(--ink);margin-top:8px;padding-top:6px}
+.totals .li{font-weight:700}
+.totals .li.sale{font-size:18px;color:var(--brick)}
+
+/* ── dock: price always in view ───────── */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(42,40,38,.13);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.dock-in{max-width:620px;margin:0 auto}
+.dock-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:11px}
+.dock-price{font-family:var(--display);font-weight:800;font-size:38px;line-height:.85;color:var(--brick)}
+.dock-unit{font-size:13px;color:var(--muted);font-weight:600}
+.dock-total{text-align:right;font-size:13px;color:var(--muted);line-height:1.25}
+.dock-total b{display:block;font-size:19px;color:var(--ink)}
+.dock-btns{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px}
+.btn{height:50px;border-radius:var(--r);border:0;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s}
+.btn:active{filter:brightness(.92)}
+.btn-primary{background:var(--brick);color:#fff}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--line)}
+
+/* ── quote sheet ──────────────────────── */
+.mo{display:none;position:fixed;inset:0;background:rgba(42,40,38,.55);z-index:200;align-items:flex-end;justify-content:center}
+.mo.open{display:flex}
+.modal{background:var(--paper);border-radius:var(--r-lg) var(--r-lg) 0 0;width:100%;max-width:620px;padding:0 16px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
+.mhandle{width:40px;height:4px;background:var(--line);border-radius:2px;margin:12px auto 14px}
+.mtitle{font-size:19px;font-weight:700;margin-bottom:4px}
+.msub{font-size:14px;color:var(--muted);margin-bottom:12px}
+.mmsg{font-size:14px;line-height:1.6;white-space:pre-wrap;padding:14px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);max-height:300px;overflow-y:auto;margin-bottom:12px}
+.mbtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px}
+
+.toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:300;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (min-width:700px){
+  .page{padding-top:34px}
+}
+@media (max-width:360px){
+  .figs{grid-template-columns:1fr 1fr}
+  .fig.sell{grid-column:1/-1}
+  .dock-btns{grid-template-columns:1fr 1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <img src="data:image/png;base64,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" alt="Custom Crates &amp; Pallets">
+  <div>
+    <div class="tb-title">Pallet Estimator</div>
+    <div class="tb-sub">Custom Crates &amp; Pallets</div>
+  </div>
+  <div class="top-size" id="top-size" aria-hidden="true"></div>
+</header>
+
+<section class="hero" aria-label="Pallet preview">
+  <div class="hero-in">
+    <div class="hero-row">
+      <div class="hero-size" id="hero-size">—</div>
+    </div>
+    <div class="hero-cap" id="hero-cap"></div>
+    <svg class="pallet-svg" id="pallet-svg" viewBox="0 0 340 200" role="img" aria-label="Pallet top view"></svg>
+    <div class="modes" role="group" aria-label="Quote type">
+      <button type="button" class="mode-tab" data-mode="nueva" onclick="setMode('nueva')">New</button>
+      <button type="button" class="mode-tab" data-mode="combinada" onclick="setMode('combinada')">Combined</button>
+      <button type="button" class="mode-tab" data-mode="remanufacturada" onclick="setMode('remanufacturada')">Remanufactured</button>
+      <button type="button" class="mode-tab" data-mode="madera" onclick="setMode('madera')">Wood</button>
+    </div>
+  </div>
+</section>
+
+<main class="page">
+
+  <section class="step">
+    <div class="step-h"><div class="step-n">1</div><div><h2>Customer</h2><p>Who it's for and how many</p></div></div>
+    <div class="stack">
+      <div class="f"><label for="customer">Customer name</label><input class="inp big" type="text" id="customer" placeholder="e.g. Toro" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="f"><label for="date">Date</label><input class="inp" type="date" id="date"></div>
+        <div class="f" data-modes="nueva combinada remanufacturada"><label for="qty">Pallets</label><input class="inp" type="number" id="qty" min="1" placeholder="1" inputmode="numeric"></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="margin">Margin</label><div class="adorn"><input class="inp has-suf" type="number" id="margin" value="30" inputmode="decimal"><span class="suf">%</span></div></div>
+        <div class="f"><label for="freight" id="freight-label">Freight</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="freight" placeholder="0" inputmode="decimal"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-h"><div class="step-n">2</div><div><h2 id="build-title">Build the pallet</h2><p>Tap a piece to change its size</p></div></div>
+    <div class="quick" role="group" aria-label="Add a piece">
+      <button type="button" class="chip" onclick="quickAdd('Deck Board')"><b>+</b> Deck board</button>
+      <button type="button" class="chip" onclick="quickAdd('Stringer')"><b>+</b> Stringer</button>
+      <button type="button" class="chip" onclick="quickAdd('Bottom Board')"><b>+</b> Bottom board</button>
+      <button type="button" class="chip" onclick="quickAdd('Lead Board')"><b>+</b> Lead board</button>
+      <button type="button" class="chip" onclick="quickAdd('Block')"><b>+</b> Block</button>
+    </div>
+    <div id="tbody"></div>
+    <div class="tally" data-modes="nueva combinada madera"><span id="lbl-totbf">Board feet per pallet</span><b id="total-bf">0.00</b></div>
+  </section>
+
+  <details class="rates" id="rates">
+    <summary>
+      <div class="rs-main"><div class="rs-t">Rates</div><div class="rs-s" id="rates-sum"></div></div>
+      <span class="rs-edit"><span class="when-closed">Edit</span><span class="when-open">Hide</span></span>
+    </summary>
+    <div class="rates-body">
+      <div class="f" data-modes="nueva combinada madera"><label for="lumber_price">Lumber, per BF</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="lumber_price" value="0.665" step="0.001" inputmode="decimal"></div></div>
+      <div class="f" data-modes="nueva combinada madera"><label for="waste">Waste</label><div class="adorn"><input class="inp has-suf" type="number" id="waste" value="15" inputmode="decimal"><span class="suf">%</span></div></div>
+      <div class="f" data-modes="nueva combinada madera"><label for="cut_saw">Cut &amp; saw, per BF</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="cut_saw" value="0.23" step="0.01" inputmode="decimal"></div></div>
+      <div class="f" data-modes="nueva combinada remanufacturada"><label for="labor_cost">Labor</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="labor_cost" value="2.00" step="0.01" inputmode="decimal"></div></div>
+      <div class="f" data-modes="nueva combinada remanufacturada"><label for="nails">Nails per pallet</label><input class="inp" type="number" id="nails" value="0" inputmode="numeric"></div>
+      <div class="f" data-modes="nueva combinada remanufacturada"><label for="nail_price">Price per nail</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="nail_price" value="0.009" step="0.001" inputmode="decimal"></div></div>
+      <div class="f"><label for="warehouse_cost">Warehouse</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="warehouse_cost" value="0.13" step="0.01" inputmode="decimal"></div></div>
+      <div class="f"><label for="ht_cost">Heat treatment</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="ht_cost" value="0.30" step="0.01" inputmode="decimal"></div></div>
+    </div>
+  </details>
+
+  <section class="step">
+    <div class="step-h"><div class="step-n">3</div><div><h2>Price</h2><p>Cost breakdown <span id="lbl-breakdown-suffix">per pallet</span></p></div></div>
+    <div class="figs">
+      <div class="fig"><div class="k" id="lbl-cost">Cost per pallet</div><div class="v" id="m-cost">$0.00</div></div>
+      <div class="fig sell"><div class="k" id="lbl-sale">Sell per pallet</div><div class="v" id="m-sale">$0.00</div></div>
+      <div class="fig"><div class="k">Order profit</div><div class="v" id="m-profit">$0.00</div></div>
+    </div>
+    <div class="ledger">
+      <div id="breakdown"></div>
+      <div class="totals">
+        <div class="li"><span>Order cost</span><span class="lead"></span><span id="total-cost">$0.00</span></div>
+        <div class="li sale"><span>Order total</span><span class="lead"></span><span id="total-sale">$0.00</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="dock-top">
+      <div><div class="dock-price" id="dock-price">$0.00</div><div class="dock-unit" id="dock-unit">per pallet</div></div>
+      <div class="dock-total"><span id="dock-qty">1 pallet</span><b id="dock-total">$0.00</b></div>
+    </div>
+    <div class="dock-btns">
+      <button class="btn btn-primary" onclick="openModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Send quote
+      </button>
+      <button class="btn btn-ink" onclick="handleExport()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Excel
+      </button>
+      <button class="btn btn-ghost" onclick="resetForm()">New</button>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="mo" onclick="closeOut(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="mtitle">Customer quote</div>
+    <div class="msub">Review the message, then send it by WhatsApp or copy it.</div>
+    <div class="mmsg" id="mmsg"></div>
+    <div class="mbtns">
+      <button class="btn btn-primary" onclick="sendWA()">Open WhatsApp</button>
+      <button class="btn btn-ghost" onclick="copyMsg()">Copy text</button>
+    </div>
+    <button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status">Copied</div>
+
+<script>
+const PIECES = ['Deck Board','Stringer','Block','Bottom Board','Lead Board'];
+
+// Piece-specific dimension lists
+function getDims(piece){
+  const p = piece.toLowerCase();
+  const isBoard = p==='deck board'||p==='bottom board'||p==='lead board';
+  const isStringer = p==='stringer';
+  const isBlock = p==='block';
+
+  if(isBoard) return {
+    thick: [0.5,0.563,0.625,0.75,0.875,1],
+    width: [3,3.5,4,4.5,5,5.5,6],
+    length: range(20,60,2)
+  };
+  if(isStringer) return {
+    thick: [1,1.13,1.25,1.38,1.5],
+    width: [3.5,4],
+    length: range(24,72,2)
+  };
+  if(isBlock) return {
+    thick: [3,3.5,4],
+    width: [3,3.5,4],
+    length: [3,3.5,4,4.5,5,5.5,6,6.5,7]
+  };
+  return {
+    thick: [0.5,0.563,0.625,0.75,0.875,1,1.25,1.5,2,3,3.5,4],
+    width: [3,3.5,4,4.5,5,5.5,6],
+    length: range(20,60,2)
+  };
+}
+
+function range(start,end,step){
+  const arr=[];
+  for(let v=start;v<=end;v+=step) arr.push(Math.round(v*1000)/1000);
+  return arr;
+}
+
+let rows=[], idc=0, curMsg='', mode='nueva', openId=null;
+const MODE_LABEL={nueva:'New',combinada:'Combined',remanufacturada:'Remanufactured',madera:'Wood'};
+const HABILITADA_SKUS={'3.5':{w:3.5,price:0.55},'5.5':{w:5.5,price:0.83}};
+const PIECE_DEFAULTS={'Deck Board':[0.625,3.5,40],'Bottom Board':[0.625,3.5,40],'Lead Board':[0.625,5.5,40],'Stringer':[1.25,3.5,48],'Block':[3.5,3.5,3.5]};
+const BOARD_PIECES=['Deck Board','Bottom Board','Lead Board'];
+
+function newRow(qty=1,piece='Deck Board',t=1,w=4,l=48){rows.push({id:idc++,qty,piece,t,w,l,cond:'new',rprice:0.20});}
+
+function effCond(r){
+  if(mode==='madera') return 'new';
+  if(mode==='remanufacturada') return 'recycled';
+  if(r.cond==='habilitada') return 'habilitada';
+  if(mode==='combinada'&&r.cond==='recycled') return 'recycled';
+  return 'new';
+}
+
+function $(id){return document.getElementById(id);}
+function setText(id,t){const e=$(id); if(e) e.textContent=t;}
+function money(v){return '$'+(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function num(v){return String(+(+v).toFixed(3));}
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.mode-tab').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
+  applyModeVisibility();
+  render();
+  calc();
+}
+
+function applyModeVisibility(){
+  document.querySelectorAll('[data-modes]').forEach(el=>{
+    const modes=el.dataset.modes.split(' ');
+    el.style.display=modes.includes(mode)?'':'none';
+  });
+  const wood=mode==='madera';
+  setText('freight-label', wood?'Transport':'Freight');
+  setText('lbl-totbf', wood?'Board feet, whole order':'Board feet per pallet');
+  const badgeText={nueva:'New pallet',combinada:'Combined pallet',remanufacturada:'Remanufactured pallet',madera:'Wood order'};
+  setText('header-badge', badgeText[mode]);
+  setText('lbl-cost', wood?'Cost per BF':'Cost per pallet');
+  setText('lbl-sale', wood?'Sell per BF':'Sell per pallet');
+  setText('lbl-breakdown-suffix', wood?'per board foot':'per pallet');
+  setText('dock-unit', wood?'per board foot':'per pallet');
+  setText('build-title', wood?'List the lumber':'Build the pallet');
+}
+
+function bf(t,w,l){return(parseFloat(t)*parseFloat(w)*parseFloat(l))/144;}
+function near(a,b){return Math.abs(Number(a)-Number(b))<0.001;}
+function inList(arr,v){return arr.some(d=>near(d,v));}
+
+function dimOpts(arr,val,unit){
+  const listed=inList(arr,val);
+  let s='';
+  arr.forEach(d=>{s+=`<option value="${d}" ${near(d,val)&&listed?'selected':''}>${d}${unit}</option>`;});
+  s+=`<option value="__c__" ${!listed?'selected':''}>Other…</option>`;
+  return s;
+}
+
+function getDefaultDims(piece){
+  const d=getDims(piece);
+  return {t:d.thick[0], w:d.width[0], l:d.length[0]};
+}
+
+function isFlat(r){return effCond(r)!=='new';}
+function dimText(r){return `${num(r.t)} × ${num(r.w)} × ${num(r.l)} in`;}
+function eachText(r){return isFlat(r)?money(+r.rprice):bf(r.t,r.w,r.l).toFixed(2)+' BF';}
+function rowTotalText(r){return isFlat(r)?money(r.qty*r.rprice):(bf(r.t,r.w,r.l)*r.qty).toFixed(2)+' BF';}
+function woodColor(ec){return ec==='recycled'?'var(--weathered)':ec==='habilitada'?'var(--pine-lt)':'var(--pine)';}
+
+const CHEV='<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>';
+
+function render(){
+  const list=$('tbody');
+  list.innerHTML='';
+  if(!rows.length){
+    list.innerHTML=`<p class="empty">No pieces yet. Use the buttons above to add ${mode==='madera'?'lumber':'deck boards and stringers'}.</p>`;
+    return;
+  }
+  const showCond=(mode==='nueva'||mode==='combinada');
+  rows.forEach(r=>{
+    const ec=effCond(r);
+    const dims=getDims(r.piece);
+    const tL=inList(dims.thick,r.t),wL=inList(dims.width,r.w),lL=inList(dims.length,r.l);
+    const open=r.id===openId;
+    const tag=ec==='recycled'?'<span class="tag tag-rec">Recycled</span>':ec==='habilitada'?'<span class="tag tag-pre">Pre-Cut</span>':'';
+    const el=document.createElement('div');
+    el.className='board'+(open?' open':'');
+    el.dataset.id=r.id;
+    el.style.setProperty('--wood',woodColor(ec));
+    const condSeg=showCond?`
+      <div class="seg" role="group" aria-label="Lumber type">
+        <button type="button" class="${ec==='new'?'on':''}" onclick="condChange(${r.id},'new')">New</button>
+        ${mode==='combinada'?`<button type="button" class="${ec==='recycled'?'on':''}" onclick="condChange(${r.id},'recycled')">Recycled</button>`:''}
+        <button type="button" class="${ec==='habilitada'?'on':''}" onclick="condChange(${r.id},'habilitada')">Pre-Cut</button>
+      </div>`:'';
+    const priceField=`<div class="f mb"><label for="rp${r.id}">Price per piece</label><div class="adorn"><span class="pre">$</span><input class="inp" id="rp${r.id}" type="number" step="0.01" min="0" inputmode="decimal" value="${r.rprice}" oninput="rp(${r.id},this.value)"></div></div>`;
+    const preCut=ec==='habilitada'?`
+      <div class="seg" role="group" aria-label="Pre-cut size">
+        <button type="button" class="${near(r.w,3.5)?'on':''}" onclick="habilitadaChange(${r.id},'3.5')">3.5 in<small>$0.55</small></button>
+        <button type="button" class="${near(r.w,5.5)?'on':''}" onclick="habilitadaChange(${r.id},'5.5')">5.5 in<small>$0.83</small></button>
+      </div>${priceField}`:'';
+    const dimField=(f,label,arr,val,listed)=>`
+      <div class="f"><label for="d${f}${r.id}">${label}</label>
+        <select class="inp" id="d${f}${r.id}" data-rid="${r.id}" data-f="${f}" onchange="dc(this)">${dimOpts(arr,val,'"')}</select>
+        ${!listed?`<input class="inp ci" type="number" step="0.001" min="0.001" value="${val}" inputmode="decimal" aria-label="${label} in inches" oninput="cd(${r.id},'${f}',this.value)">`:''}
+      </div>`;
+    el.innerHTML=`
+      <button type="button" class="board-head" aria-expanded="${open}" onclick="toggleRow(${r.id})">
+        <span class="bh-main"><span class="bh-name">${r.piece}</span>${tag}<span class="bh-dims" id="dims${r.id}">${dimText(r)}</span></span>
+        <span class="bh-right"><span class="bh-qty" id="q${r.id}">×${r.qty}</span><span class="bh-tot" id="tbf${r.id}">${rowTotalText(r)}</span></span>
+        ${CHEV}
+      </button>
+      <div class="board-body">
+        <div class="row-2">
+          <div class="f"><label for="pc${r.id}">Piece</label>
+            <select class="inp" id="pc${r.id}" onchange="pieceChange(${r.id},this.value)">${PIECES.map(p=>`<option ${p===r.piece?'selected':''}>${p}</option>`).join('')}</select>
+          </div>
+          <div class="f"><label for="qi${r.id}">${mode==='madera'?'Pieces':'Per pallet'}</label>
+            <div class="stepper">
+              <button type="button" aria-label="One less" onclick="stepQty(${r.id},-1)">−</button>
+              <input id="qi${r.id}" type="number" min="1" inputmode="numeric" value="${r.qty}" oninput="sf(${r.id},'qty',this.value)">
+              <button type="button" aria-label="One more" onclick="stepQty(${r.id},1)">+</button>
+            </div>
+          </div>
+        </div>
+        ${condSeg}
+        ${ec==='recycled'?priceField:''}
+        ${preCut}
+        <div class="dims">
+          ${dimField('t','Thick',dims.thick,r.t,tL)}
+          ${dimField('w','Width',dims.width,r.w,wL)}
+          ${dimField('l','Length',dims.length,r.l,lL)}
+        </div>
+        <div class="board-foot">
+          <span>Each: <b id="bf${r.id}">${eachText(r)}</b></span>
+          <span class="bf-acts">
+            <button type="button" class="link-btn del" onclick="delRow(${r.id})">Remove</button>
+            <button type="button" class="link-btn done" onclick="toggleRow(${r.id})">Done</button>
+          </span>
+        </div>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+function focusRow(id){
+  const el=document.querySelector(`.board[data-id="${id}"]`);
+  if(el) el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function toggleRow(id){
+  openId=(openId===id)?null:id;
+  render();
+  if(openId!==null) focusRow(openId);
+}
+
+function quickAdd(piece){
+  const same=[...rows].reverse().find(r=>r.piece===piece);
+  let t,w,l,cond='new',rprice=0.20;
+  if(same){({t,w,l,cond,rprice}=same);}
+  else{
+    [t,w,l]=PIECE_DEFAULTS[piece];
+    if(BOARD_PIECES.includes(piece)){
+      const anyBoard=rows.find(r=>BOARD_PIECES.includes(r.piece));
+      if(anyBoard) l=anyBoard.l;
+    }
+  }
+  rows.push({id:idc++,qty:1,piece,t,w,l,cond,rprice});
+  openId=idc-1;
+  render(); calc();
+  focusRow(openId);
+}
+
+function addRow(){quickAdd('Deck Board');}
+function delRow(id){rows=rows.filter(r=>r.id!==id); if(openId===id) openId=null; render();calc();}
+
+function stepQty(id,d){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  r.qty=Math.max(1,(parseInt(r.qty)||1)+d);
+  const inp=$('qi'+id); if(inp) inp.value=r.qty;
+  rbf(r); calc();
+}
+
+function pieceChange(id, val){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  r.piece=val;
+  const def=PIECE_DEFAULTS[val]?{t:PIECE_DEFAULTS[val][0],w:PIECE_DEFAULTS[val][1],l:PIECE_DEFAULTS[val][2]}:getDefaultDims(val);
+  r.t=def.t; r.w=def.w; r.l=def.l;
+  render(); calc();
+}
+
+function condChange(id, val){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  r.cond=val;
+  if(val==='habilitada'){
+    const sku=HABILITADA_SKUS['3.5'];
+    r.t=0.625; r.w=sku.w; r.l=40; r.rprice=sku.price;
+  }
+  render(); calc();
+}
+
+function habilitadaChange(id, val){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  const sku=HABILITADA_SKUS[val]; if(!sku) return;
+  r.t=0.625; r.w=sku.w; r.l=40; r.rprice=sku.price;
+  render(); calc();
+}
+
+function rp(id, val){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  const n=parseFloat(val);
+  if(!isNaN(n)&&n>=0) r.rprice=n;
+  rbf(r);calc();
+}
+
+function dc(sel){
+  const id=parseInt(sel.dataset.rid),field=sel.dataset.f;
+  const r=rows.find(x=>x.id===id);if(!r)return;
+  const cell=sel.parentElement;
+  let inp=cell.querySelector('.ci');
+  if(sel.value==='__c__'){
+    if(!inp){
+      inp=document.createElement('input');
+      inp.type='number';inp.className='inp ci';inp.step='0.01';inp.min='0.01';
+      inp.inputMode='decimal';inp.placeholder='e.g. 5.5';
+      inp.oninput=()=>cd(id,field,inp.value);
+      cell.appendChild(inp);
+    }
+    inp.focus();
+  } else {
+    if(inp)inp.remove();
+    const n=parseFloat(sel.value);
+    if(!isNaN(n)&&n>0){r[field]=n;rbf(r);calc();}
+  }
+}
+
+function cd(id,field,val){
+  const r=rows.find(x=>x.id===id);if(!r)return;
+  const n=parseFloat(val);
+  if(!isNaN(n)&&n>0){r[field]=n;rbf(r);calc();}
+}
+
+function sf(id,field,val){
+  const r=rows.find(x=>x.id===id);if(!r)return;
+  const n=parseFloat(val);if(!isNaN(n)&&n>0)r[field]=n;
+  rbf(r);calc();
+}
+
+function rbf(r){
+  setText('bf'+r.id, eachText(r));
+  setText('tbf'+r.id, rowTotalText(r));
+  setText('dims'+r.id, dimText(r));
+  setText('q'+r.id, '×'+r.qty);
+}
+
+function gv(id){return parseFloat(document.getElementById(id).value)||0;}
+function gs(id){return document.getElementById(id).value||'';}
+
+function computeQuote(){
+  const qty=gv('qty')||1;
+  const margin=gv('margin')/100;
+  const pBF=gv('lumber_price'),waste=gv('waste')/100;
+  const nailP=gv('nail_price'),nails=gv('nails');
+  const labor=gv('labor_cost'),wh=gv('warehouse_cost'),ht=gv('ht_cost');
+  const cutSawRate=gv('cut_saw');
+  const freight=gv('freight');
+
+  const newBF=rows.reduce((s,r)=>s+(effCond(r)==='new'?bf(r.t,r.w,r.l)*r.qty:0),0);
+  const recycledBF=rows.reduce((s,r)=>s+(effCond(r)==='recycled'?bf(r.t,r.w,r.l)*r.qty:0),0);
+  const recycledCost=rows.reduce((s,r)=>s+(effCond(r)==='recycled'?r.qty*r.rprice:0),0);
+  const habilitadaCost=rows.reduce((s,r)=>s+(effCond(r)==='habilitada'?r.qty*r.rprice:0),0);
+  const totBF=newBF+recycledBF;
+
+  let items=[],cost=0,divisor=qty,unit='pallet';
+
+  if(mode==='nueva'){
+    const wood=newBF*pBF*(1+waste),nailC=nails*nailP,cutSaw=newBF*cutSawRate,fU=freight/qty;
+    cost=wood+nailC+cutSaw+labor+wh+ht+fU+habilitadaCost;
+    items=[['Lumber',wood],['Nails',nailC],['Cut & Saw',cutSaw],['Labor',labor],['Warehouse',wh],['HT',ht],['Freight/pallet',fU]];
+    if(habilitadaCost>0) items.splice(1,0,['Pre-Cut',habilitadaCost]);
+  } else if(mode==='combinada'){
+    const wood=newBF*pBF*(1+waste),nailC=nails*nailP,cutSaw=newBF*cutSawRate,fU=freight/qty;
+    cost=wood+recycledCost+nailC+cutSaw+labor+wh+ht+fU+habilitadaCost;
+    items=[['Lumber',wood],['Recycled materials',recycledCost],['Nails',nailC],['Cut & Saw',cutSaw],['Labor',labor],['Warehouse',wh],['HT',ht],['Freight/pallet',fU]];
+    if(habilitadaCost>0) items.splice(2,0,['Pre-Cut',habilitadaCost]);
+  } else if(mode==='remanufacturada'){
+    const nailC=nails*nailP,fU=freight/qty;
+    cost=recycledCost+nailC+labor+wh+ht+fU;
+    items=[['Recycled materials',recycledCost],['Nails',nailC],['Labor',labor],['Warehouse',wh],['HT',ht],['Freight/pallet',fU]];
+  } else { // madera
+    unit='BF';
+    divisor=totBF||0;
+    const wood=pBF*(1+waste),cutSaw=cutSawRate,tU=totBF>0?freight/totBF:0;
+    cost=wood+cutSaw+wh+ht+tU;
+    items=[['Lumber',wood],['Cut & Saw',cutSaw],['Warehouse',wh],['HT',ht],['Transporte',tU]];
+  }
+
+  const price=cost*(1+margin);
+  const d=divisor||0;
+  return {qty,margin,totBF,newBF,recycledBF,recycledCost,habilitadaCost,cost,price,items,divisor:d,unit,freight};
+}
+
+function ratesSummary(){
+  const parts=[];
+  if(mode!=='remanufacturada') parts.push(`Lumber $${num(gv('lumber_price'))}/BF`, `waste ${num(gv('waste'))}%`, `cut & saw $${num(gv('cut_saw'))}`);
+  if(mode!=='madera') parts.push(`labor $${gv('labor_cost').toFixed(2)}`);
+  parts.push(`warehouse $${gv('warehouse_cost').toFixed(2)}`, `HT $${gv('ht_cost').toFixed(2)}`);
+  return parts.join(', ');
+}
+
+function calc(){
+  const q=computeQuote();
+  setText('total-bf', q.newBF.toFixed(2));
+  setText('m-cost', money(q.cost));
+  setText('m-sale', money(q.price));
+  setText('m-profit', money((q.price-q.cost)*q.divisor));
+  setText('total-cost', money(q.cost*q.divisor));
+  setText('total-sale', money(q.price*q.divisor));
+  $('breakdown').innerHTML=q.items.map(([l,v])=>
+    `<div class="li"><span>${l}</span><span class="lead"></span><span class="lv">${money(v)}</span></div>`).join('');
+  setText('dock-price', money(q.price));
+  setText('dock-total', money(q.price*q.divisor));
+  setText('dock-qty', mode==='madera'?`${q.newBF.toFixed(1)} BF order`:`${q.qty} pallet${q.qty==1?'':'s'}`);
+  setText('rates-sum', ratesSummary());
+  drawPallet(q);
+}
+
+/* ── live pallet drawing (top view, length across) ── */
+const WOOD={new:['#E2C28F','#B8915A'],recycled:['#B9B0A2','#8E8577'],habilitada:['#F3E3C4','#D2B482']};
+function drawPallet(q){
+  const svg=$('pallet-svg');
+  const VW=340,VH=200;
+  let out='';
+  const pieces=rows.reduce((s,r)=>s+r.qty,0);
+
+  if(mode==='madera'){
+    const shown=rows.slice(0,7);
+    if(!shown.length){svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);svg.innerHTML=`<text x="170" y="100" text-anchor="middle" class="svg-empty">Add lumber to see the order</text>`;}
+    else{
+      const maxL=Math.max(...shown.map(r=>r.l));
+      const s=(VW-24)/maxL;
+      let y=VH-6;
+      shown.forEach(r=>{
+        const h=Math.max(13,Math.min(26,r.t*14)), w=r.l*s, x=(VW-w)/2, [fill,dk]=WOOD.new;
+        y-=h+5;
+        out+=`<rect x="${x+2}" y="${y+2}" width="${w}" height="${h}" rx="2" fill="rgba(0,0,0,.35)"/>`;
+        out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" stroke="${dk}"/>`;
+        out+=`<line x1="${x+6}" y1="${y+h*.35}" x2="${x+w-6}" y2="${y+h*.35}" stroke="rgba(110,75,35,.28)"/>`;
+        out+=`<line x1="${x+12}" y1="${y+h*.7}" x2="${x+w-20}" y2="${y+h*.7}" stroke="rgba(110,75,35,.2)"/>`;
+        if(h>=13) out+=`<text x="${x+8}" y="${y+h/2+4}" style="font:700 11px Archivo,sans-serif;fill:#2A2826">${r.qty} × ${num(r.t)} × ${num(r.w)} × ${num(r.l)}</text>`;
+      });
+      svg.innerHTML=out;
+      const top=Math.max(0,y-6);
+      svg.setAttribute('viewBox',`0 ${top} ${VW} ${VH-top}`);
+    }
+    const sz=`${q.newBF.toFixed(1)} BF`;
+    setText('hero-size', sz); setText('top-size', sz);
+    setText('hero-cap', `Lumber order, ${pieces} piece${pieces===1?'':'s'}`);
+    svg.setAttribute('aria-label', `Lumber order, ${pieces} pieces, ${sz}`);
+    return;
+  }
+
+  const str=rows.filter(r=>r.piece==='Stringer');
+  const decks=rows.filter(r=>r.piece==='Deck Board'||r.piece==='Lead Board');
+  const blocks=rows.filter(r=>r.piece==='Block');
+  if(!str.length&&!decks.length){
+    svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+    svg.innerHTML=`<text x="170" y="100" text-anchor="middle" class="svg-empty">Add deck boards and stringers to see the pallet</text>`;
+    setText('hero-size','—'); setText('top-size','');
+    setText('hero-cap','');
+    return;
+  }
+  const L=str.length?str[0].l:(blocks.length?48:48);
+  const W=decks.length?decks[0].l:40;
+  const pad=4, s=Math.min((VW-2*pad)/L,(VH-2*pad)/W);
+  const ox=(VW-L*s)/2, oy=(VH-W*s)/2;
+  const X=v=>(ox+v*s).toFixed(2), Y=v=>(oy+v*s).toFixed(2), S=v=>(v*s).toFixed(2);
+
+  // supports: stringers (or a 3×3 block grid)
+  const support=[];
+  const strI=[]; str.forEach(r=>{for(let i=0;i<Math.min(r.qty,12);i++)strI.push(r);});
+  strI.forEach((r,i)=>{
+    const n=strI.length, t=r.t, y=n===1?(W-t)/2:i*(W-t)/(n-1);
+    support.push(y+t/2);
+    const [,dk]=WOOD[effCond(r)];
+    out+=`<rect x="${X(0)}" y="${Y(y)}" width="${S(L)}" height="${Math.max(t*s,2).toFixed(2)}" fill="${dk}" stroke="rgba(0,0,0,.25)"/>`;
+  });
+  if(!strI.length&&blocks.length){
+    const b=blocks[0], bw=b.w, bl=b.l;
+    [0,(W-bl)/2,W-bl].forEach(y=>{
+      support.push(y+bl/2);
+      [0,(L-bw)/2,L-bw].forEach(x=>{out+=`<rect x="${X(x)}" y="${Y(y)}" width="${S(bw)}" height="${S(bl)}" fill="${WOOD[effCond(b)][1]}" stroke="rgba(0,0,0,.25)"/>`;});
+    });
+  }
+
+  // deck boards: lead boards on the ends, the rest evenly spaced
+  const leads=[],mids=[];
+  decks.forEach(r=>{for(let i=0;i<Math.min(r.qty,40);i++)(r.piece==='Lead Board'?leads:mids).push(r);});
+  const seq=leads.length?[leads[0],...mids,...leads.slice(1)]:mids;
+  const sum=seq.reduce((a,r)=>a+r.w,0), k=sum>L?L/sum:1, m=seq.length;
+  const gap=m>1?Math.max(0,(L-sum*k)/(m-1)):0;
+  let x=m===1?(L-sum*k)/2:0;
+  seq.forEach(r=>{
+    const bw=r.w*k, [fill,dk]=WOOD[effCond(r)];
+    out+=`<rect x="${(ox+x*s+2).toFixed(2)}" y="${(oy+2).toFixed(2)}" width="${S(bw)}" height="${S(W)}" fill="rgba(0,0,0,.32)"/>`;
+    out+=`<rect x="${X(x)}" y="${Y(0)}" width="${S(bw)}" height="${S(W)}" fill="${fill}" stroke="${dk}" stroke-width="1"/>`;
+    [.32,.68].forEach((f,j)=>{out+=`<line x1="${X(x+bw*f)}" y1="${Y(j?W*.06:0)}" x2="${X(x+bw*f)}" y2="${Y(j?W:W*.92)}" stroke="rgba(110,75,35,.22)"/>`;});
+    support.forEach(cy=>{[.3,.7].forEach(f=>{out+=`<circle cx="${X(x+bw*f)}" cy="${Y(cy)}" r="1.5" fill="#4A433B"/>`;});});
+    x+=bw+gap;
+  });
+  svg.innerHTML=out;
+  svg.setAttribute('viewBox',`0 ${(oy-pad).toFixed(2)} ${VW} ${(W*s+2*pad+2).toFixed(2)}`);
+
+  const sz=`${str.length?num(L)+'"':'—'} × ${decks.length?num(W)+'"':'—'}`;
+  setText('hero-size', sz);
+  setText('top-size', `${str.length?num(L):'—'}×${decks.length?num(W):'—'}`);
+  const nb=seq.length, ns=strI.length;
+  const cap=`${nb} deck board${nb===1?'':'s'} on ${ns?`${ns} stringer${ns===1?'':'s'}`:(blocks.length?'blocks':'no stringers yet')}`;
+  setText('hero-cap', cap);
+  svg.setAttribute('aria-label', `Pallet top view, ${sz}, ${cap}`);
+}
+
+function buildMsg(){
+  const q=computeQuote();
+  const unitWord=q.unit;
+  const _str=rows.find(r=>r.piece==='Stringer');
+  const _db=rows.find(r=>r.piece==='Deck Board');
+  const palletSize=(mode!=='madera'&&(_str||_db))?`${_str?_str.l:'—'}" × ${_db?_db.l:'—'}"`:'';
+  const sale=q.price*q.divisor;
+  const lines=rows.map(r=>`  • ${r.qty} ${r.piece}${effCond(r)==='recycled'?' (reciclado)':''} — ${r.t}"x${r.w}"x${r.l}"`).join('\n');
+  const qtyLine=mode==='madera'?`📦 Total board feet: ${q.newBF.toFixed(2)} BF`:`📦 Quantity: ${q.qty} pallets`;
+  return `Dear ${gs('customer')||'Customer'},\n\nPlease find our quote:\n\n📅 Date: ${gs('date')}\n${qtyLine}${palletSize?'\n📐 Pallet size: '+palletSize:''}\n\n*SPECIFICATIONS:*\n${lines}\n\n💲 *Price per ${unitWord}: $${q.price.toFixed(2)}*\n💲 *Total order: $${sale.toFixed(2)}*\n\nIncludes materials, labor & ${mode==='madera'?'transport':'freight'}.\n\nBest regards,\n*Custom Crates & Pallets*`;
+}
+
+function openModal(){
+  curMsg=buildMsg();
+  $('mmsg').textContent=curMsg;
+  $('mo').classList.add('open');
+}
+function closeModal(){$('mo').classList.remove('open');}
+function closeOut(e){if(e.target===$('mo'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function sendWA(){window.open('https://wa.me/?text='+encodeURIComponent(curMsg),'_blank');}
+function copyMsg(){
+  if(navigator.clipboard){navigator.clipboard.writeText(curMsg).then(()=>showToast2('Copied'));}
+  else{const ta=document.createElement('textarea');ta.value=curMsg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast2('Copied');}
+}
+function showToast(){showToast2('Copied');}
+
+function handleExport(){ exportQuote().catch(e=>{ console.error(e); showToast2('Error generating Excel'); }); }
+
+async function exportQuote(){
+  const q=computeQuote();
+  const modeLabel=MODE_LABEL[mode];
+  const qty=q.qty,margin=q.margin;
+  const pBF=gv('lumber_price'),waste=gv('waste')/100;
+  const freight=gv('freight'),nailP=gv('nail_price'),nails=gv('nails');
+  const labor=gv('labor_cost'),wh=gv('warehouse_cost'),ht=gv('ht_cost');
+  const customer=gs('customer')||'Customer';
+  const date=gs('date')||new Date().toISOString().split('T')[0];
+  const stringer=rows.find(r=>r.piece==='Stringer');
+  const deckBoard=rows.find(r=>r.piece==='Deck Board');
+  const palletL=mode!=='madera'&&stringer?stringer.l:'';
+  const palletW=mode!=='madera'&&deckBoard?deckBoard.l:'';
+  const palletSize=(palletL&&palletW)?`${palletL}x${palletW}`:(palletL||palletW||'');
+  const safeCustomer=customer.replace(/[^a-z0-9]/gi,'-').toLowerCase();
+  const safeName=`CCP-${mode}-${safeCustomer}${palletSize?'-'+palletSize:''}`;
+  const palletSizeXL=(mode!=='madera'&&(stringer||deckBoard))?`${stringer?stringer.l:'—'}" × ${deckBoard?deckBoard.l:'—'}"`:'-';
+
+  const wb=new ExcelJS.Workbook();
+  wb.creator='CCP Pallet Estimator';
+  const ws=wb.addWorksheet('Pallet Quote',{views:[{showGridLines:false}]});
+
+  ws.columns=[
+    {width:2},{width:20},{width:14},{width:14},{width:12},
+    {width:12},{width:12},{width:12},{width:16},{width:16}
+  ];
+
+  const BRAND='B03537',BMID='8E2729',BLIGHT='F6E3E3',
+        GHDR='F1F5F9',GALT='FAFAFA',GTXT='475569';
+  const thin={style:'thin',color:{argb:'FFE0E0E0'}};
+  const bdr={top:thin,left:thin,bottom:thin,right:thin};
+
+  function sc(ws,row,col,{val,formula,bold,size,color,bg,halign,numFmt,italic,useBorder=true}={}){
+    const c=ws.getCell(row,col);
+    if(formula!==undefined)c.value={formula};
+    else if(val!==undefined)c.value=val;
+    c.font={name:'Arial',bold:!!bold,size:size||10,color:{argb:'FF'+(color||'202124')},italic:!!italic};
+    c.alignment={horizontal:halign||'left',vertical:'middle'};
+    if(bg)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+bg}};
+    if(numFmt)c.numFmt=numFmt;
+    if(useBorder)c.border=bdr;
+    return c;
+  }
+  function mg(ws,r,c1,c2,opts){ws.mergeCells(r,c1,r,c2);return sc(ws,r,c1,opts);}
+
+  // HEADER
+  ws.getRow(1).height=38;
+  ws.mergeCells(1,1,1,8);
+  sc(ws,1,1,{val:`PALLET QUOTE — ${modeLabel} — Custom Crates & Pallets`,bold:true,size:16,color:'FFFFFF',bg:BRAND,halign:'center',useBorder:false});
+  ws.mergeCells(1,9,1,10);
+  sc(ws,1,9,{val:palletSizeXL,bold:true,size:18,color:'FFFFFF',bg:BRAND,halign:'center',useBorder:false});
+  ws.getRow(2).height=16;
+  mg(ws,2,1,10,{val:'Confidential Quote — blue cells are inputs, everything else recalculates automatically',size:9,color:'F4B8B8',bg:BMID,halign:'center',italic:true,useBorder:false});
+  ws.getRow(3).height=6;
+
+  // ORDER INFO
+  ws.getRow(4).height=18;
+  mg(ws,4,2,10,{val:'ORDER INFORMATION',bold:true,size:8,color:GTXT,bg:GHDR});
+
+  ws.getRow(5).height=26;
+  sc(ws,5,2,{val:'Customer',bold:true,size:9,color:GTXT,bg:GHDR});
+  ws.mergeCells(5,3,5,5); sc(ws,5,3,{val:customer,bold:true,size:13,color:BRAND});
+  sc(ws,5,6,{val:'Date',bold:true,size:9,color:GTXT,bg:GHDR});
+  ws.mergeCells(5,7,5,8); sc(ws,5,7,{val:date,size:10});
+  sc(ws,5,9,{val:mode==='madera'?'Total BF':'Qty (pallets)',bold:true,size:9,color:GTXT,bg:GHDR});
+  // J5 value is written further below, once we know whether a "Total Board Feet" row exists (Wood mode links to it)
+
+  ws.getRow(6).height=24;
+  sc(ws,6,2,{val:'Margin %',bold:true,size:9,color:GTXT,bg:GHDR});
+  ws.mergeCells(6,3,6,5); sc(ws,6,3,{val:margin,size:10,color:'0000FF',numFmt:'0.0%'});
+  sc(ws,6,6,{val:mode==='madera'?'Transporte $':'Freight $',bold:true,size:9,color:GTXT,bg:GHDR});
+  ws.mergeCells(6,7,6,10); sc(ws,6,7,{val:freight,size:10,color:'0000FF',numFmt:'"$"#,##0.00'});
+  ws.getRow(7).height=6;
+
+  // LUMBER PARAMS — these become the input cells every formula below references
+  ws.getRow(8).height=18;
+  mg(ws,8,2,10,{val:'LUMBER PARAMETERS',bold:true,size:8,color:GTXT,bg:GHDR});
+  ws.getRow(9).height=24;
+  sc(ws,9,2,{val:'$/BF',bold:true,size:9,color:GTXT,bg:GHDR});
+  sc(ws,9,3,{val:pBF,size:10,color:'0000FF',numFmt:'"$"#,##0.000'});
+  sc(ws,9,4,{val:'$/Nail',bold:true,size:9,color:GTXT,bg:GHDR});
+  sc(ws,9,5,{val:nailP,size:10,color:'0000FF',numFmt:'"$"#,##0.0000'});
+  sc(ws,9,6,{val:'Nails/Pallet',bold:true,size:9,color:GTXT,bg:GHDR});
+  sc(ws,9,7,{val:nails,size:10,color:'0000FF',numFmt:'#,##0'});
+  sc(ws,9,8,{val:'Waste %',bold:true,size:9,color:GTXT,bg:GHDR});
+  ws.mergeCells(9,9,9,10);
+  sc(ws,9,9,{val:waste,size:10,color:'0000FF',numFmt:'0.0%'});
+
+  ws.getRow(10).height=24;
+  sc(ws,10,2,{val:'Labor $/pallet',bold:true,size:9,color:GTXT,bg:GHDR});
+  sc(ws,10,3,{val:labor,size:10,color:'0000FF',numFmt:'"$"#,##0.00'});
+  sc(ws,10,4,{val:'Warehouse $/pallet',bold:true,size:9,color:GTXT,bg:GHDR});
+  sc(ws,10,5,{val:wh,size:10,color:'0000FF',numFmt:'"$"#,##0.00'});
+  sc(ws,10,6,{val:'HT $/pallet',bold:true,size:9,color:GTXT,bg:GHDR});
+  sc(ws,10,7,{val:ht,size:10,color:'0000FF',numFmt:'"$"#,##0.00'});
+  sc(ws,10,8,{val:'Cut & Saw $/BF',bold:true,size:9,color:GTXT,bg:GHDR});
+  ws.mergeCells(10,9,10,10);
+  sc(ws,10,9,{val:gv('cut_saw'),size:10,color:'0000FF',numFmt:'"$"#,##0.00'});
+  ws.getRow(11).height=6;
+
+  // cell addresses the formulas below reference
+  const A={qty:'J5',margin:'C6',freight:'G6',lumberPrice:'C9',nailPrice:'E9',
+           nailsPerPallet:'G9',waste:'I9',labor:'C10',warehouse:'E10',ht:'G10',cutSaw:'I10'};
+
+  // COMPONENTS — new (BF-priced) rows first, then recycled ($/pc-priced) rows, same grouping
+  // the shop's own Combinada/Reciclada sheets use, so BF and $/pc are never mixed in one sum.
+  ws.getRow(12).height=18;
+  mg(ws,12,2,10,{val:'PALLET COMPONENTS',bold:true,size:8,color:GTXT,bg:GHDR});
+  ws.getRow(13).height=22;
+  const tblHeaders=mode==='remanufacturada'?['Qty','Piece','Thick."','Width"','Length"','$/pc','Total $']:['Qty','Piece','Thick."','Width"','Length"','BF','Total BF'];
+  tblHeaders.forEach((h,i)=>{
+    sc(ws,13,i+2,{val:h,bold:true,size:9,color:'FFFFFF',bg:BRAND,halign:'center'});
+  });
+  [9,10].forEach(c=>sc(ws,13,c,{bg:BRAND,useBorder:false}));
+
+  const newRows=rows.filter(r=>effCond(r)==='new');
+  const recycledRows=rows.filter(r=>effCond(r)==='recycled');
+  const habilitadaRows=rows.filter(r=>effCond(r)==='habilitada');
+
+  const componentRowMap=[];
+  function writeComponentRow(rr,d,isFlat,bg){
+    componentRowMap.push({piece:d.piece,row:rr});
+    ws.getRow(rr).height=20;
+    sc(ws,rr,2,{val:d.qty,bg,halign:'center',color:'0000FF'});
+    sc(ws,rr,3,{val:d.piece,bg});
+    sc(ws,rr,4,{val:d.t,bg,halign:'center',numFmt:'0.000',color:'0000FF'});
+    sc(ws,rr,5,{val:d.w,bg,halign:'center',numFmt:'0.000',color:'0000FF'});
+    sc(ws,rr,6,{val:d.l,bg,halign:'center',numFmt:'0.000',color:'0000FF'});
+    if(isFlat){
+      sc(ws,rr,7,{val:d.rprice,bg,halign:'right',numFmt:'"$"#,##0.00',color:'0000FF'});
+    } else {
+      sc(ws,rr,7,{formula:`D${rr}*E${rr}*F${rr}/144`,bg,halign:'right',numFmt:'#,##0.00'});
+    }
+    sc(ws,rr,8,{formula:`B${rr}*G${rr}`,bold:true,color:BRAND,bg,halign:'right',numFmt:isFlat?'"$"#,##0.00':'#,##0.00'});
+    [9,10].forEach(c=>sc(ws,rr,c,{bg,useBorder:false}));
+  }
+
+  let r=14,newStart=null,newEnd=null,recStart=null,recEnd=null,habStart=null,habEnd=null,i=0;
+  if(newRows.length){
+    newStart=r;
+    newRows.forEach(d=>{ writeComponentRow(r,d,false,i%2===0?'FFFFFF':GALT); r++; i++; });
+    newEnd=r-1;
+  }
+  if(newRows.length&&recycledRows.length){
+    ws.getRow(r).height=18;
+    mg(ws,r,2,7,{val:'RECYCLED / REUSED COMPONENTS',bold:true,size:9,color:BRAND,bg:BLIGHT});
+    [9,10].forEach(c=>sc(ws,r,c,{bg:BLIGHT,useBorder:false}));
+    r++;
+  }
+  if(recycledRows.length){
+    recStart=r;
+    recycledRows.forEach(d=>{ writeComponentRow(r,d,true,i%2===0?'FFFFFF':GALT); r++; i++; });
+    recEnd=r-1;
+  }
+  if(habilitadaRows.length&&(newRows.length||recycledRows.length)){
+    ws.getRow(r).height=18;
+    mg(ws,r,2,7,{val:'PRE-CUT COMPONENTS',bold:true,size:9,color:BRAND,bg:BLIGHT});
+    [9,10].forEach(c=>sc(ws,r,c,{bg:BLIGHT,useBorder:false}));
+    r++;
+  }
+  if(habilitadaRows.length){
+    habStart=r;
+    habilitadaRows.forEach(d=>{ writeComponentRow(r,d,true,i%2===0?'FFFFFF':GALT); r++; i++; });
+    habEnd=r-1;
+  }
+
+  // Total Board Feet banner (new lumber only) + Total Recycled/Pre-Cut Materials banners
+  let totRow=null,recycledTotRow=null,habilitadaTotRow=null;
+  if(newStart){
+    totRow=r; ws.getRow(totRow).height=22;
+    ws.mergeCells(totRow,2,totRow,7); sc(ws,totRow,2,{val:mode==='madera'?'Total Board Feet (order)':'Total Board Feet / pallet',bold:true,size:10,color:'FFFFFF',bg:BMID,halign:'right'});
+    sc(ws,totRow,8,{formula:`SUM(H${newStart}:H${newEnd})`,bold:true,size:11,color:'FFFFFF',bg:BMID,halign:'center',numFmt:'#,##0.00'});
+    [9,10].forEach(c=>sc(ws,totRow,c,{bg:BMID,useBorder:false}));
+    r++;
+  }
+  if(recStart){
+    recycledTotRow=r; ws.getRow(recycledTotRow).height=22;
+    ws.mergeCells(recycledTotRow,2,recycledTotRow,7); sc(ws,recycledTotRow,2,{val:'Total Recycled Materials',bold:true,size:10,color:'FFFFFF',bg:BMID,halign:'right'});
+    sc(ws,recycledTotRow,8,{formula:`SUM(H${recStart}:H${recEnd})`,bold:true,size:11,color:'FFFFFF',bg:BMID,halign:'center',numFmt:'"$"#,##0.00'});
+    [9,10].forEach(c=>sc(ws,recycledTotRow,c,{bg:BMID,useBorder:false}));
+    r++;
+  }
+  if(habStart){
+    habilitadaTotRow=r; ws.getRow(habilitadaTotRow).height=22;
+    ws.mergeCells(habilitadaTotRow,2,habilitadaTotRow,7); sc(ws,habilitadaTotRow,2,{val:'Total Pre-Cut Materials',bold:true,size:10,color:'FFFFFF',bg:BMID,halign:'right'});
+    sc(ws,habilitadaTotRow,8,{formula:`SUM(H${habStart}:H${habEnd})`,bold:true,size:11,color:'FFFFFF',bg:BMID,halign:'center',numFmt:'"$"#,##0.00'});
+    [9,10].forEach(c=>sc(ws,habilitadaTotRow,c,{bg:BMID,useBorder:false}));
+    r++;
+  }
+  ws.getRow(r).height=6; r++;
+
+  // now that totRow is known, fill in J5 — a plain Qty input for pallet modes,
+  // or a live link to the Total Board Feet banner for Wood mode
+  if(mode==='madera'){
+    if(totRow) sc(ws,5,10,{formula:`H${totRow}`,bold:true,size:11,color:'0000FF',halign:'center',numFmt:'#,##0.00'});
+    else sc(ws,5,10,{val:0,bold:true,size:11,color:'0000FF',halign:'center',numFmt:'#,##0.00'});
+  } else {
+    sc(ws,5,10,{val:qty,bold:true,size:11,color:'0000FF',halign:'center'});
+  }
+
+  const totBFRef=totRow?`H${totRow}`:null;
+  const recycledRef=recycledTotRow?`H${recycledTotRow}`:null;
+  const habilitadaRef=habilitadaTotRow?`H${habilitadaTotRow}`:null;
+
+  // BREAKDOWN + SUMMARY — every line is a formula referencing the input cells above
+  const bdHdr=r;
+  ws.getRow(bdHdr).height=18;
+  ws.mergeCells(bdHdr,2,bdHdr,5); sc(ws,bdHdr,2,{val:`COST BREAKDOWN (per ${q.unit})`,bold:true,size:8,color:GTXT,bg:GHDR});
+  ws.mergeCells(bdHdr,6,bdHdr,10); sc(ws,bdHdr,6,{val:'SUMMARY',bold:true,size:8,color:GTXT,bg:GHDR});
+
+  let bdItems;
+  if(mode==='nueva'){
+    bdItems=[
+      ['Lumber',totBFRef?`${totBFRef}*${A.lumberPrice}*(1+${A.waste})`:null],
+      ['Nails',`${A.nailsPerPallet}*${A.nailPrice}`],
+      ['Cut & Saw',totBFRef?`${totBFRef}*${A.cutSaw}`:null],
+      ['Labor',A.labor],
+      ['Warehouse',A.warehouse],
+      ['HT',A.ht],
+      ['Freight/pallet',`IFERROR(${A.freight}/${A.qty},0)`],
+    ];
+    if(habilitadaRef) bdItems.splice(1,0,['Pre-Cut',habilitadaRef]);
+  } else if(mode==='combinada'){
+    bdItems=[
+      ['Lumber',totBFRef?`${totBFRef}*${A.lumberPrice}*(1+${A.waste})`:null],
+      ['Recycled materials',recycledRef],
+      ['Nails',`${A.nailsPerPallet}*${A.nailPrice}`],
+      ['Cut & Saw',totBFRef?`${totBFRef}*${A.cutSaw}`:null],
+      ['Labor',A.labor],
+      ['Warehouse',A.warehouse],
+      ['HT',A.ht],
+      ['Freight/pallet',`IFERROR(${A.freight}/${A.qty},0)`],
+    ];
+    if(habilitadaRef) bdItems.splice(2,0,['Pre-Cut',habilitadaRef]);
+  } else if(mode==='remanufacturada'){
+    bdItems=[
+      ['Recycled materials',recycledRef],
+      ['Nails',`${A.nailsPerPallet}*${A.nailPrice}`],
+      ['Labor',A.labor],
+      ['Warehouse',A.warehouse],
+      ['HT',A.ht],
+      ['Freight/pallet',`IFERROR(${A.freight}/${A.qty},0)`],
+    ];
+  } else { // madera
+    bdItems=[
+      ['Lumber',`${A.lumberPrice}*(1+${A.waste})`],
+      ['Cut & Saw',A.cutSaw],
+      ['Warehouse',A.warehouse],
+      ['HT',A.ht],
+      ['Transporte',`IFERROR(${A.freight}/${A.qty},0)`],
+    ];
+  }
+
+  bdItems.forEach(([l,f],idx)=>{
+    const row=bdHdr+1+idx; ws.getRow(row).height=22;
+    const bg=idx%2===0?'FFFFFF':GALT;
+    ws.mergeCells(row,2,row,4); sc(ws,row,2,{val:l,size:10,color:GTXT,bg});
+    if(f) sc(ws,row,5,{formula:f,size:10,bg,halign:'right',numFmt:'"$"#,##0.00'});
+    else sc(ws,row,5,{val:0,size:10,bg,halign:'right',numFmt:'"$"#,##0.00'});
+  });
+
+  // cost total — the single source of truth every other total below chains from
+  const rCost=bdHdr+1+bdItems.length;
+  ws.getRow(rCost).height=26;
+  ws.mergeCells(rCost,2,rCost,4); sc(ws,rCost,2,{val:`Cost per ${q.unit}`,bold:true,size:11,color:'FFFFFF',bg:BRAND});
+  sc(ws,rCost,5,{formula:`SUM(E${bdHdr+1}:E${rCost-1})`,bold:true,size:11,color:'FFFFFF',bg:BRAND,halign:'right',numFmt:'"$"#,##0.00'});
+
+  // summary rows (right side, always 6 rows) — all formulas chained from the cost cell above
+  const smLabels=[[`Cost per ${q.unit}`,false],[`Sale price / ${q.unit}`,true],['Total order cost',false],['Total sale',true],['Profit',false],[`Profit per ${q.unit}`,false]];
+  const smFormulas=[
+    `E${rCost}`,
+    `I${bdHdr+1}*(1+${A.margin})`,
+    `I${bdHdr+1}*${A.qty}`,
+    `I${bdHdr+2}*${A.qty}`,
+    `I${bdHdr+4}-I${bdHdr+3}`,
+    `I${bdHdr+2}-I${bdHdr+1}`,
+  ];
+  smLabels.forEach(([l,hi],idx)=>{
+    const row=bdHdr+1+idx;
+    const bg=hi?BRAND:(idx%2===0?BLIGHT:'FFFFFF');
+    const clr=hi?'FFFFFF':(idx%2===0?BRAND:'202124');
+    ws.mergeCells(row,6,row,8); sc(ws,row,6,{val:l,bold:hi,size:hi?11:10,color:clr,bg});
+    ws.mergeCells(row,9,row,10); sc(ws,row,9,{formula:smFormulas[idx],bold:hi,size:hi?11:10,color:clr,bg,halign:'right',numFmt:'"$"#,##0.00'});
+  });
+
+  // breakdown (variable length) and summary (fixed 6 rows) end at different rows depending on mode —
+  // the signature block starts below whichever of the two runs longer.
+  const blockEndRow=Math.max(rCost,bdHdr+smLabels.length);
+  ws.getRow(blockEndRow+1).height=6;
+
+  // SIGNATURE + FOOTER
+  const rSig=blockEndRow+2;
+  ws.getRow(rSig).height=28;
+  ws.mergeCells(rSig,2,rSig,6); sc(ws,rSig,2,{val:'Customer signature: ___________________________________',size:10,color:GTXT,italic:true,useBorder:false});
+  ws.mergeCells(rSig,7,rSig,10); sc(ws,rSig,7,{val:'Date: ____________________',size:10,color:GTXT,italic:true,useBorder:false});
+  const rFoot=rSig+1;
+  ws.getRow(rFoot).height=16;
+  ws.mergeCells(rFoot,2,rFoot,10); sc(ws,rFoot,2,{val:'Custom Crates & Pallets  —  This quote is confidential and intended solely for the named recipient.',size:8,color:GTXT,italic:true,halign:'center',useBorder:false});
+
+  // DOWNLOAD
+  showToast2('Generating Excel...');
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=safeName+'.xlsx';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  showToast2('Excel downloaded!');
+}
+function showToast2(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>{t.classList.remove('show');t.textContent='Copied';},2500);
+}
+
+
+function resetForm(){
+  $('customer').value='';
+  $('qty').value='';
+  rows=[];idc=0;openId=null;
+  newRow(1,'Deck Board',0.625,3.5,40);
+  newRow(1,'Bottom Board',0.625,3.5,40);
+  newRow(1,'Stringer',1.25,3.5,48);
+  render();calc();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('date').value=new Date().toISOString().split('T')[0];
+['lumber_price','nail_price','nails','waste','qty','margin','freight','labor_cost','warehouse_cost','ht_cost','cut_saw'].forEach(id=>{
+  $(id).addEventListener('input',calc);
+});
+newRow(1,'Deck Board',0.625,3.5,40);
+newRow(1,'Bottom Board',0.625,3.5,40);
+newRow(1,'Stringer',1.25,3.5,48);
+setMode('nueva');
+</script>
+</body>
+</html>
