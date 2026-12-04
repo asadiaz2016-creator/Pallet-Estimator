@@ -1,0 +1,26 @@
+{
+  "name": "Pallet Estimator \u2014 CCP",
+  "short_name": "CCP Estimator",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#2A2826",
+  "theme_color": "#2A2826",
+  "icons": [
+    {
+      "src": "pallet-quote-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "pallet-quote-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "pallet-quote-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
