@@ -48,13 +48,13 @@ button{cursor:pointer}
 .top-size{margin-left:auto;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.02em;color:var(--pine)}
 
 /* ── hero: the pallet itself ───────────── */
-.hero{background:var(--ink);color:#fff;padding:8px 16px 20px}
+.hero{background:var(--ink);color:#fff;padding:6px 14px 12px}
 .hero-in{max-width:620px;margin:0 auto}
 .hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .hero-size{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,84px);white-space:nowrap;line-height:.85;letter-spacing:.01em;color:var(--pine)}
 .hero-kind{font-size:13px;font-weight:600;color:#fff;background:var(--brick);border-radius:999px;padding:5px 11px;white-space:nowrap;margin-bottom:6px}
 .hero-cap{color:var(--ink-soft);font-size:14px;margin-top:6px}
-.pallet-svg{display:block;width:100%;height:auto;max-height:46vh;margin:16px 0 18px}
+.pallet-svg{display:block;width:100%;height:auto;max-height:min(32vh,250px);margin:16px 0 18px}
 .svg-empty{fill:var(--ink-soft);font:500 13px var(--text)}
 .cap-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .cap-row .hero-cap{margin-top:0}
@@ -62,7 +62,7 @@ button{cursor:pointer}
 .view-tog button{border:0;background:transparent;color:#D8D2C8;font:600 12px var(--text);padding:6px 12px;border-radius:999px}
 .view-tog button.on{background:var(--pine);color:var(--ink)}
 .viewer{position:relative}
-.p3d{display:none;position:relative;width:100%;aspect-ratio:17/11;max-height:46vh;margin:12px 0 14px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.p3d{display:none;position:relative;width:100%;aspect-ratio:17/11;max-height:min(32vh,250px);margin:8px 0 9px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .p3d:active{cursor:grabbing}
 .p3d canvas{display:block;width:100%!important;height:100%!important}
 .viewer.is3d .pallet-svg{display:none}
@@ -77,9 +77,9 @@ button{cursor:pointer}
 .mode-tab.active{background:var(--brick);color:#fff}
 
 /* ── page & steps ─────────────────────── */
-.page{max-width:620px;margin:0 auto;padding:18px 14px calc(176px + env(safe-area-inset-bottom))}
-.step{margin-bottom:24px}
-.step-h{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.page{max-width:620px;margin:0 auto;padding:12px 14px calc(132px + env(safe-area-inset-bottom))}
+.step{margin-bottom:16px}
+.step-h{display:flex;align-items:center;gap:11px;margin-bottom:8px}
 .step-n{font-family:var(--display);font-weight:800;font-size:36px;line-height:.75;color:var(--brick);width:24px;text-align:center}
 .step-h h2{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
 .step-h p{font-size:13px;color:var(--muted)}
@@ -87,10 +87,11 @@ button{cursor:pointer}
 /* ── fields ───────────────────────────── */
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .f label{font-size:12px;font-weight:600;color:var(--muted)}
-.inp{height:42px;width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--paper);padding:0 12px;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.field-note{font-size:12px;color:var(--muted)}
+.inp{height:36px;width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--paper);padding:0 10px;font-size:16px;font-weight:500;color:var(--ink);-webkit-appearance:none;appearance:none;transition:border-color .15s}
 .inp:focus{outline:none;border-color:var(--brick);box-shadow:0 0 0 3px rgba(176,53,55,.15)}
 .inp::placeholder{color:#A8A39A;font-weight:400}
-.inp.big{height:46px;font-size:18px;font-weight:700}
+.inp.big{height:38px;font-size:18px;font-weight:700}
 select.inp{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%236B675F' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
 .adorn{position:relative}
 .adorn .pre,.adorn .suf{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
@@ -99,7 +100,8 @@ select.inp{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xm
 .adorn .pre+.inp{padding-left:26px}
 .adorn .inp.has-suf{padding-right:34px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stack>*+*{margin-top:9px}
+.stack>*+*{margin-top:7px}
+.quote-costs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 
 /* ── build: quick add ─────────────────── */
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
@@ -126,7 +128,7 @@ select.inp{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xm
 .board-body{display:none;padding:0 12px 11px 22px}
 .board.open .board-body{display:block}
 .row-2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin-bottom:10px}
-.stepper{display:flex;align-items:center;height:42px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fff;overflow:hidden}
+.stepper{display:flex;align-items:center;height:36px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fff;overflow:hidden}
 .stepper button{width:38px;height:100%;border:0;background:none;font-size:21px;line-height:1;color:var(--ink)}
 .stepper button:active{background:var(--pine-lt)}
 .stepper input{width:42px;height:100%;border:0;background:none;text-align:center;font-size:17px;font-weight:700;-moz-appearance:textfield}
@@ -138,9 +140,9 @@ select.inp{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xm
 .seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(42,40,38,.22)}
 .mb{margin-bottom:10px}
 .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
-.dims .inp{height:40px;font-size:16px;padding-left:9px}
+.dims .inp{height:36px;font-size:16px;padding-left:9px}
 .dims select.inp{padding-right:22px;background-position:right 7px center}
-.dims .ci{margin-top:5px;height:38px}
+.dims .ci{margin-top:4px;height:34px}
 .board-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
 .board-foot b{color:var(--ink)}
 .bf-acts{display:flex;gap:6px}
@@ -163,7 +165,9 @@ details.rates[open] .rs-edit{color:var(--muted)}
 .when-open{display:none}
 details.rates[open] .when-open{display:inline}
 details.rates[open] .when-closed{display:none}
-.rates-body{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;padding:0 13px 12px}
+.rates-body{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;padding:0 13px 10px}
+.warehouse-rates{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#notches-field[hidden]{display:none}
 
 /* ── price ────────────────────────────── */
 .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
@@ -183,9 +187,9 @@ details.rates[open] .when-closed{display:none}
 .totals .li.sale{font-size:16px;color:var(--brick)}
 
 /* ── dock: price always in view ───────── */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(42,40,38,.13);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(42,40,38,.13);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
 .dock-in{max-width:620px;margin:0 auto}
-.dock-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:11px}
+.dock-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:7px}
 .dock-price{font-family:var(--display);font-weight:800;font-size:38px;line-height:.85;color:var(--brick)}
 .dock-unit{font-size:13px;color:var(--muted);font-weight:600}
 .dock-total{text-align:right;font-size:13px;color:var(--muted);line-height:1.25}
@@ -197,21 +201,11 @@ details.rates[open] .when-closed{display:none}
 .btn-ink{background:var(--ink);color:#fff}
 .btn-ghost{background:transparent;border:1.5px solid var(--line)}
 
-/* ── quote sheet ──────────────────────── */
-.mo{display:none;position:fixed;inset:0;background:rgba(42,40,38,.55);z-index:200;align-items:flex-end;justify-content:center}
-.mo.open{display:flex}
-.modal{background:var(--paper);border-radius:var(--r-lg) var(--r-lg) 0 0;width:100%;max-width:620px;padding:0 16px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
-.mhandle{width:40px;height:4px;background:var(--line);border-radius:2px;margin:12px auto 14px}
-.mtitle{font-size:19px;font-weight:700;margin-bottom:4px}
-.msub{font-size:14px;color:var(--muted);margin-bottom:12px}
-.mmsg{font-size:14px;line-height:1.6;white-space:pre-wrap;padding:14px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);max-height:300px;overflow-y:auto;margin-bottom:12px}
-.mbtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px}
-
 .toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:300;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media (min-width:700px){
-  .page{padding-top:34px}
+  .page{padding-top:18px}
 }
 @media (max-width:360px){
   .figs{grid-template-columns:1fr 1fr}
@@ -261,22 +255,23 @@ details.rates[open] .when-closed{display:none}
 <main class="page">
 
   <section class="step">
-    <div class="step-h"><div class="step-n">1</div><div><h2>Customer</h2><p>Who it's for and how many</p></div></div>
+    <div class="step-h"><div class="step-n">1</div><div><h2>Customer</h2></div></div>
     <div class="stack">
-      <div class="f"><label for="customer">Customer name</label><input class="inp big" type="text" id="customer" placeholder="e.g. Toro" autocomplete="off"></div>
+      <div class="f"><label for="customer">Customer name</label><input class="inp" type="text" id="customer" placeholder="e.g. Toro" autocomplete="off"></div>
       <div class="grid2">
         <div class="f"><label for="date">Date</label><input class="inp" type="date" id="date"></div>
-        <div class="f" data-modes="nueva combinada remanufacturada"><label for="qty">Pallets</label><input class="inp" type="number" id="qty" min="1" placeholder="1" inputmode="numeric"></div>
+        <div class="f" data-modes="nueva combinada remanufacturada"><label for="qty">Pallets</label><input class="inp" type="number" id="qty" min="1" step="1" placeholder="Qty" inputmode="numeric"></div>
       </div>
-      <div class="grid2">
-        <div class="f"><label for="margin">Margin</label><div class="adorn"><input class="inp has-suf" type="number" id="margin" value="30" inputmode="decimal"><span class="suf">%</span></div></div>
-        <div class="f"><label for="freight" id="freight-label">Freight</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="freight" placeholder="0" inputmode="decimal"></div></div>
+      <div class="quote-costs">
+        <div class="f"><label for="markup">Markup</label><div class="adorn"><input class="inp has-suf" type="number" id="markup" value="30" min="0" step="any" inputmode="decimal"><span class="suf">%</span></div></div>
+        <div class="f"><label for="freight" id="freight-label">Total freight</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="freight" placeholder="0" min="0" step="0.01" inputmode="decimal"></div></div>
+        <div class="f"><label for="ht_cost" id="ht-label">HT / pallet</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="ht_cost" placeholder="0" min="0" step="0.01" inputmode="decimal"></div></div>
       </div>
     </div>
   </section>
 
   <section class="step">
-    <div class="step-h"><div class="step-n">2</div><div><h2 id="build-title">Build the pallet</h2><p>Tap a piece to change its size</p></div></div>
+    <div class="step-h"><div class="step-n">2</div><div><h2 id="build-title">Build the pallet</h2><p>Edit the sample pieces to match your pallet</p></div></div>
     <div class="quick" role="group" aria-label="Add a piece">
       <button type="button" class="chip" onclick="quickAdd('Deck Board')"><b>+</b> Deck board</button>
       <button type="button" class="chip" onclick="quickAdd('Stringer')"><b>+</b> Stringer</button>
@@ -294,14 +289,23 @@ details.rates[open] .when-closed{display:none}
       <span class="rs-edit"><span class="when-closed">Edit</span><span class="when-open">Hide</span></span>
     </summary>
     <div class="rates-body">
-      <div class="f" data-modes="nueva combinada madera"><label for="lumber_price">Lumber, per BF</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="lumber_price" value="0.665" step="0.001" inputmode="decimal"></div></div>
+      <div class="f" data-modes="nueva combinada madera"><label for="lumber_price">Lumber, per BF</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="lumber_price" value="0.690" step="0.001" inputmode="decimal"></div></div>
       <div class="f" data-modes="nueva combinada madera"><label for="waste">Waste</label><div class="adorn"><input class="inp has-suf" type="number" id="waste" value="15" inputmode="decimal"><span class="suf">%</span></div></div>
       <div class="f" data-modes="nueva combinada madera"><label for="cut_saw">Cut &amp; saw, per BF</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="cut_saw" value="0.23" step="0.01" inputmode="decimal"></div></div>
       <div class="f" data-modes="nueva combinada remanufacturada"><label for="labor_cost">Labor</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="labor_cost" value="2.00" step="0.01" inputmode="decimal"></div></div>
       <div class="f" data-modes="nueva combinada remanufacturada"><label for="nails">Nails per pallet</label><input class="inp" type="number" id="nails" value="0" inputmode="numeric"></div>
       <div class="f" data-modes="nueva combinada remanufacturada"><label for="nail_price">Price per nail</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="nail_price" value="0.009" step="0.001" inputmode="decimal"></div></div>
-      <div class="f"><label for="warehouse_cost">Warehouse</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="warehouse_cost" value="0.13" step="0.01" inputmode="decimal"></div></div>
-      <div class="f"><label for="ht_cost">Heat treatment</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="ht_cost" value="0.30" step="0.01" inputmode="decimal"></div></div>
+      <div class="warehouse-rates">
+        <div class="f"><label for="warehouse_cost">Warehouse</label><div class="adorn"><span class="pre">$</span><input class="inp" type="number" id="warehouse_cost" value="0.13" step="0.01" inputmode="decimal"></div></div>
+        <div class="f" id="notches-field">
+          <label for="notches">Notches Y/N</label>
+          <select class="inp" id="notches">
+            <option value="">Select Y/N</option>
+            <option value="yes">Y</option>
+            <option value="no">N</option>
+          </select>
+        </div>
+      </div>
     </div>
   </details>
 
@@ -330,30 +334,15 @@ details.rates[open] .when-closed{display:none}
       <div class="dock-total"><span id="dock-qty">1 pallet</span><b id="dock-total">$0.00</b></div>
     </div>
     <div class="dock-btns">
-      <button class="btn btn-primary" onclick="openModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Send quote
+      <button class="btn btn-primary" onclick="handleExport(true)">
+        Download quote
       </button>
-      <button class="btn btn-ink" onclick="handleExport()">
+      <button class="btn btn-ink" aria-label="Download internal Excel estimate" title="Download internal cost estimate" onclick="handleExport()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Excel
+        Internal Excel
       </button>
       <button class="btn btn-ghost" onclick="resetForm()">New</button>
     </div>
-  </div>
-</div>
-
-<div class="mo" id="mo" onclick="closeOut(event)">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-    <div class="mhandle"></div>
-    <div class="mtitle" id="mtitle">Customer quote</div>
-    <div class="msub">Review the message, then send it by WhatsApp or copy it.</div>
-    <div class="mmsg" id="mmsg"></div>
-    <div class="mbtns">
-      <button class="btn btn-primary" onclick="sendWA()">Open WhatsApp</button>
-      <button class="btn btn-ghost" onclick="copyMsg()">Copy text</button>
-    </div>
-    <button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Close</button>
   </div>
 </div>
 
@@ -397,7 +386,7 @@ function range(start,end,step){
   return arr;
 }
 
-let rows=[], idc=0, curMsg='', mode='nueva', openId=null;
+let rows=[], idc=0, mode='nueva', openId=null;
 const MODE_LABEL={nueva:'New',combinada:'Combined',remanufacturada:'Remanufactured',madera:'Wood'};
 const HABILITADA_SKUS={'3.5':{w:3.5,price:0.55},'5.5':{w:5.5,price:0.83}};
 const PIECE_DEFAULTS={'Deck Board':[0.625,3.5,40],'Bottom Board':[0.625,3.5,40],'Lead Board':[0.625,5.5,40],'Stringer':[1.25,3.5,48],'Block':[3.5,3.5,3.5]};
@@ -432,7 +421,8 @@ function applyModeVisibility(){
     el.style.display=modes.includes(mode)?'':'none';
   });
   const wood=mode==='madera';
-  setText('freight-label', wood?'Transport':'Freight');
+  setText('freight-label', wood?'Transport total':'Total freight');
+  setText('ht-label', wood?'HT / BF':'HT / pallet');
   setText('lbl-totbf', wood?'Board feet, whole order':'Board feet per pallet');
   const badgeText={nueva:'New pallet',combinada:'Combined pallet',remanufacturada:'Remanufactured pallet',madera:'Wood order'};
   setText('header-badge', badgeText[mode]);
@@ -655,9 +645,107 @@ function rbf(r){
 function gv(id){return parseFloat(document.getElementById(id).value)||0;}
 function gs(id){return document.getElementById(id).value||'';}
 
+function roundMoney(value){return Number(Math.round(value * 100 + Number.EPSILON * Math.max(1, Math.abs(value * 100))) / 100);}
+function localDate(){
+  const date=new Date();
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(part=>String(part).padStart(2,'0')).join('-');
+}
+function treatmentLabel(){return gv('ht_cost')>0?'HT':'NHT';}
+function deliveryTerms(){return gv('freight')>0?'Freight included':'Freight not included';}
+function palletDimensions(){
+  if(mode==='madera') return '';
+  const stringer=rows.find(r=>r.piece==='Stringer');
+  const deck=rows.find(r=>r.piece==='Deck Board'||r.piece==='Lead Board');
+  return stringer&&deck?`${num(stringer.l)}" × ${num(deck.l)}"`:'';
+}
+function usesStringers(){
+  return mode!=='madera'&&rows.some(row=>row.piece==='Stringer');
+}
+function showNotches(){return usesStringers()&&gs('notches')==='yes';}
+function notchOpenings(length){
+  const halfWidth=length*.095;
+  return [length*.25,length*.75].map(center=>[center-halfWidth,center+halfWidth]);
+}
+function stringerProfile(length,height){
+  // Two schematic cutouts along the lower edge, shared by both views.
+  const depth=height*.32;
+  const points=[[0,0]];
+  for(const [start,end] of notchOpenings(length)){
+    const bevel=(end-start)*.11;
+    points.push([start,0],[start+bevel,depth],[end-bevel,depth],[end,0]);
+  }
+  return [...points,[length,0],[length,height],[0,height]];
+}
+function bottomBoardLayout(length,width,stringers){
+  const boards=rows.filter(row=>row.piece==='Bottom Board').flatMap(row=>
+    Array.from({length:Math.min(row.qty,20)},()=>row));
+  if(!boards.length) return {boards:[],adjusted:false};
+
+  let clear=[[0,length]];
+  if(showNotches()){
+    for(const row of stringers){
+      const offset=(length-row.l)/2;
+      for(const [start,end] of notchOpenings(row.l)){
+        const left=offset+start, right=offset+end;
+        clear=clear.flatMap(([a,b])=>[[a,Math.min(b,left)],[Math.max(a,right),b]]
+          .filter(([from,to])=>to>from));
+      }
+    }
+  }
+  const gap=length*.002;
+  function place(scale){
+    const latest=[];
+    let limit=length;
+    // Reserve room for later boards before choosing each board's preferred position.
+    for(let i=boards.length-1;i>=0;i--){
+      const size=boards[i].w*scale;
+      const slot=clear.findLast(([from,to])=>Math.min(to,limit)-from>=size);
+      if(!slot) return null;
+      latest[i]=Math.min(slot[1],limit)-size;
+      limit=latest[i]-gap;
+    }
+    limit=0;
+    return boards.map((row,i)=>{
+      const size=row.w*scale;
+      const target=boards.length===1?(length-size)/2:i*(length-size)/(boards.length-1);
+      const candidates=clear.flatMap(([from,to])=>{
+        const min=Math.max(from,limit),max=Math.min(to-size,latest[i]);
+        return max+1e-9>=min?[Math.max(min,Math.min(max,target))]:[];
+      });
+      const x=candidates.reduce((best,candidate)=>
+        Math.abs(candidate-target)<Math.abs(best-target)?candidate:best,Infinity);
+      limit=x+size+gap;
+      return {row,x,size,span:Math.min(width,row.l)};
+    });
+  }
+  let placements=place(1);
+  if(placements) return {boards:placements,adjusted:placements.some(({row,span})=>span<row.l)};
+
+  // A schematic can still show the openings when the entered boards do not fit.
+  let low=0,high=1;
+  for(let i=0;i<24;i++){
+    const mid=(low+high)/2;
+    const fit=place(mid);
+    if(fit){low=mid;placements=fit;}
+    else high=mid;
+  }
+  return {boards:placements||[],adjusted:true};
+}
+function quoteIssue(){
+  if(mode!=='madera'&&(!Number.isSafeInteger(gv('qty'))||gv('qty')<1)) return 'Enter a whole pallet quantity greater than zero.';
+  if(!rows.length) return 'Add the items you want to quote.';
+  if(mode==='madera'&&computeQuote().divisor<=0) return 'Enter at least 0.01 billable board feet.';
+  if(mode!=='madera'&&(!rows.some(r=>r.piece==='Deck Board'||r.piece==='Lead Board')||!rows.some(r=>r.piece==='Stringer'||r.piece==='Block'))) return 'Add deck boards and stringers or blocks.';
+  if(usesStringers()&&!gs('notches')) return 'Choose Y or N for Notches in Rates.';
+  const rates=['markup','freight','lumber_price','waste','cut_saw','labor_cost','warehouse_cost','ht_cost','nail_price','nails'];
+  if(rates.some(id=>!$(id).disabled&&gv(id)<0)) return 'Enter nonnegative percentages, quantities and rates.';
+  if(mode!=='madera'&&!Number.isSafeInteger(gv('nails'))) return 'Enter a whole number of nails per pallet.';
+  return '';
+}
+
 function computeQuote(){
   const qty=gv('qty')||1;
-  const margin=gv('margin')/100;
+  const markup=gv('markup')/100;
   const pBF=gv('lumber_price'),waste=gv('waste')/100;
   const nailP=gv('nail_price'),nails=gv('nails');
   const labor=gv('labor_cost'),wh=gv('warehouse_cost'),ht=gv('ht_cost');
@@ -688,20 +776,21 @@ function computeQuote(){
     items=[['Recycled materials',recycledCost],['Nails',nailC],['Labor',labor],['Warehouse',wh],['HT',ht],['Freight/pallet',fU]];
   } else { // madera
     unit='BF';
-    divisor=totBF||0;
-    const wood=pBF*(1+waste),cutSaw=cutSawRate,tU=totBF>0?freight/totBF:0;
+    divisor=roundMoney(totBF);
+    const wood=pBF*(1+waste),cutSaw=cutSawRate,tU=divisor>0?freight/divisor:0;
     cost=wood+cutSaw+wh+ht+tU;
     items=[['Lumber',wood],['Cut & Saw',cutSaw],['Warehouse',wh],['HT',ht],['Transporte',tU]];
   }
 
-  const price=cost*(1+margin);
+  const price=roundMoney(cost*(1+markup));
   const d=divisor||0;
-  return {qty,margin,totBF,newBF,recycledBF,recycledCost,habilitadaCost,cost,price,items,divisor:d,unit,freight};
+  const sale=roundMoney(price*d);
+  return {qty,markup,totBF,newBF,recycledBF,recycledCost,habilitadaCost,cost,price,sale,items,divisor:d,unit,freight};
 }
 
 function ratesSummary(){
   const parts=[];
-  if(mode!=='remanufacturada') parts.push(`Lumber $${num(gv('lumber_price'))}/BF`, `waste ${num(gv('waste'))}%`, `cut & saw $${num(gv('cut_saw'))}`);
+  if(mode!=='remanufacturada') parts.push(`Lumber $${gv('lumber_price').toFixed(3)}/BF`, `waste ${num(gv('waste'))}%`, `cut & saw $${num(gv('cut_saw'))}`);
   if(mode!=='madera') parts.push(`labor $${gv('labor_cost').toFixed(2)}`);
   parts.push(`warehouse $${gv('warehouse_cost').toFixed(2)}`, `HT $${gv('ht_cost').toFixed(2)}`);
   return parts.join(', ');
@@ -709,17 +798,18 @@ function ratesSummary(){
 
 function calc(){
   const q=computeQuote();
-  setText('total-bf', q.newBF.toFixed(2));
+  $('notches-field').hidden=!usesStringers();
+  setText('total-bf', (mode==='madera'?q.divisor:q.newBF).toFixed(2));
   setText('m-cost', money(q.cost));
   setText('m-sale', money(q.price));
-  setText('m-profit', money((q.price-q.cost)*q.divisor));
+  setText('m-profit', money(q.sale-q.cost*q.divisor));
   setText('total-cost', money(q.cost*q.divisor));
-  setText('total-sale', money(q.price*q.divisor));
+  setText('total-sale', money(q.sale));
   $('breakdown').innerHTML=q.items.map(([l,v])=>
     `<div class="li"><span>${l}</span><span class="lead"></span><span class="lv">${money(v)}</span></div>`).join('');
   setText('dock-price', money(q.price));
-  setText('dock-total', money(q.price*q.divisor));
-  setText('dock-qty', mode==='madera'?`${q.newBF.toFixed(1)} BF order`:`${q.qty} pallet${q.qty==1?'':'s'}`);
+  setText('dock-total', money(q.sale));
+  setText('dock-qty', mode==='madera'?`${q.divisor.toFixed(2)} BF order`:`${q.qty} pallet${q.qty==1?'':'s'}`);
   setText('rates-sum', ratesSummary());
   drawPallet(q);
 }
@@ -727,8 +817,7 @@ function calc(){
 /* ── live pallet drawing (top view, length across) ── */
 const WOOD={new:['#E2C28F','#B8915A'],recycled:['#B9B0A2','#8E8577'],habilitada:['#F3E3C4','#D2B482']};
 function drawPallet(q){ drawPallet2D(q); sync3D(); }
-function drawPallet2D(q){
-  const svg=$('pallet-svg');
+function drawPallet2D(q,svg=$('pallet-svg'),underside=false){
   const VW=340,VH=200;
   let out='';
   const pieces=rows.reduce((s,r)=>s+r.qty,0);
@@ -753,7 +842,7 @@ function drawPallet2D(q){
       const top=Math.max(0,y-6);
       svg.setAttribute('viewBox',`0 ${top} ${VW} ${VH-top}`);
     }
-    const sz=`${q.newBF.toFixed(1)} BF`;
+    const sz=`${q.divisor.toFixed(2)} BF`;
     setText('hero-size', sz); setText('top-size', sz);
     setText('hero-cap', `Lumber order, ${pieces} piece${pieces===1?'':'s'}`);
     svg.setAttribute('aria-label', `Lumber order, ${pieces} pieces, ${sz}`);
@@ -782,8 +871,16 @@ function drawPallet2D(q){
   strI.forEach((r,i)=>{
     const n=strI.length, t=r.t, y=n===1?(W-t)/2:i*(W-t)/(n-1);
     support.push(y+t/2);
-    const [,dk]=WOOD[effCond(r)];
-    out+=`<rect x="${X(0)}" y="${Y(y)}" width="${S(L)}" height="${Math.max(t*s,2).toFixed(2)}" fill="${dk}" stroke="rgba(0,0,0,.25)"/>`;
+    const [fill,dk]=WOOD[effCond(r)];
+    const start=(L-r.l)/2;
+    const height=Math.max(t*s,2).toFixed(2);
+    out+=`<rect x="${X(start)}" y="${Y(y)}" width="${S(r.l)}" height="${height}" fill="${underside?fill:dk}" stroke="${underside?dk:'rgba(0,0,0,.25)'}"/>`;
+    if(underside&&showNotches()){
+      for(const [left,right] of notchOpenings(r.l)){
+        out+=`<rect x="${X(start+left)}" y="${Y(y)}" width="${S(right-left)}" height="${height}" fill="#5A4030" fill-opacity=".28" stroke="#5A4030" stroke-dasharray="2 2"/>`;
+      }
+    }
+
   });
   if(!strI.length&&blocks.length){
     const b=blocks[0], bw=b.w, bl=b.l;
@@ -793,6 +890,9 @@ function drawPallet2D(q){
     });
   }
 
+  const supports=out;
+  if(underside) out='';
+
   // deck boards: lead boards on the ends, the rest evenly spaced
   const leads=[],mids=[];
   decks.forEach(r=>{for(let i=0;i<Math.min(r.qty,40);i++)(r.piece==='Lead Board'?leads:mids).push(r);});
@@ -800,24 +900,69 @@ function drawPallet2D(q){
   const sum=seq.reduce((a,r)=>a+r.w,0), k=sum>L?L/sum:1, m=seq.length;
   const gap=m>1?Math.max(0,(L-sum*k)/(m-1)):0;
   let x=m===1?(L-sum*k)/2:0;
+  const deckProfile=[];
   seq.forEach(r=>{
     const bw=r.w*k, [fill,dk]=WOOD[effCond(r)];
+    deckProfile.push({x,width:bw,thickness:r.t,fill,stroke:dk});
     out+=`<rect x="${(ox+x*s+2).toFixed(2)}" y="${(oy+2).toFixed(2)}" width="${S(bw)}" height="${S(W)}" fill="rgba(0,0,0,.32)"/>`;
     out+=`<rect x="${X(x)}" y="${Y(0)}" width="${S(bw)}" height="${S(W)}" fill="${fill}" stroke="${dk}" stroke-width="1"/>`;
     [.32,.68].forEach((f,j)=>{out+=`<line x1="${X(x+bw*f)}" y1="${Y(j?W*.06:0)}" x2="${X(x+bw*f)}" y2="${Y(j?W:W*.92)}" stroke="rgba(110,75,35,.22)"/>`;});
-    support.forEach(cy=>{[.3,.7].forEach(f=>{out+=`<circle cx="${X(x+bw*f)}" cy="${Y(cy)}" r="1.5" fill="#4A433B"/>`;});});
+    if(!underside) support.forEach(cy=>{[.3,.7].forEach(f=>{out+=`<circle cx="${X(x+bw*f)}" cy="${Y(cy)}" r="1.5" fill="#4A433B"/>`;});});
     x+=bw+gap;
   });
+  const topHeight=W*s+2*pad+2;
+  let viewHeight=topHeight;
+  if(underside){
+    out+=supports;
+    const bottomView=bottomBoardLayout(L,W,str);
+    for(const {row,x,size,span} of bottomView.boards){
+      const y=(W-span)/2;
+      const [fill,stroke]=WOOD[effCond(row)];
+      out+=`<rect x="${X(x)}" y="${Y(y)}" width="${S(size)}" height="${S(span)}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`;
+      for(const cy of support.filter(center=>center>=y&&center<=y+span)){
+        for(const fraction of [.3,.7]){
+          out+=`<circle cx="${X(x+size*fraction)}" cy="${Y(cy)}" r="1.5" fill="#4A433B"/>`;
+        }
+      }
+    }
+  } else if(showNotches()){
+    const row=str[0];
+    const profileWidth=VW-2*pad;
+    const profileHeight=20;
+    const heightScale=profileHeight/row.w;
+    const topThickness=Math.max(0,...deckProfile.map(board=>Math.max(2,board.thickness*heightScale)));
+    const baseY=oy-pad+topHeight+52+topThickness;
+    const profile=stringerProfile(row.l,row.w).map(([px,py])=>
+      `${pad+px/row.l*profileWidth},${baseY-py/row.w*profileHeight}`).join(' ');
+    out+=`<text x="${pad}" y="${baseY-profileHeight-topThickness-8}" style="fill:#877D70;font:600 12px Archivo,sans-serif">Notched pallet · side view (schematic)</text>`;
+    out+=`<polygon points="${profile}" fill="${WOOD[effCond(row)][0]}" stroke="${WOOD[effCond(row)][1]}" />`;
+    for(const board of deckProfile){
+      const thickness=Math.max(2,board.thickness*heightScale);
+      out+=`<rect class="side-deck-board" x="${pad+board.x/L*profileWidth}" y="${baseY-profileHeight-thickness}" width="${board.width/L*profileWidth}" height="${thickness}" fill="${board.fill}" stroke="${board.stroke}" />`;
+    }
+    const bottomView=bottomBoardLayout(L,W,str);
+    let bottomThickness=0;
+    for(const {row,x,size} of bottomView.boards){
+      const thickness=Math.max(2,row.t*heightScale);
+      bottomThickness=Math.max(bottomThickness,thickness);
+      const [fill,stroke]=WOOD[effCond(row)];
+      out+=`<rect x="${pad+x/L*profileWidth}" y="${baseY}" width="${size/L*profileWidth}" height="${thickness}" fill="${fill}" stroke="${stroke}" />`;
+    }
+    viewHeight+=58+topThickness+bottomThickness;
+  }
   svg.innerHTML=out;
-  svg.setAttribute('viewBox',`0 ${(oy-pad).toFixed(2)} ${VW} ${(W*s+2*pad+2).toFixed(2)}`);
+  svg.setAttribute('viewBox',`0 ${(oy-pad).toFixed(2)} ${VW} ${viewHeight.toFixed(2)}`);
+
+  if(underside) return;
 
   const sz=`${str.length?num(L)+'"':'—'} × ${decks.length?num(W)+'"':'—'}`;
   setText('hero-size', sz);
   setText('top-size', `${str.length?num(L):'—'}×${decks.length?num(W):'—'}`);
   const nb=seq.length, ns=strI.length;
   const cap=`${nb} deck board${nb===1?'':'s'} on ${ns?`${ns} stringer${ns===1?'':'s'}`:(blocks.length?'blocks':'no stringers yet')}`;
-  setText('hero-cap', cap);
-  svg.setAttribute('aria-label', `Pallet top view, ${sz}, ${cap}`);
+  const adjusted=bottomBoardLayout(L,W,str).adjusted;
+  setText('hero-cap', adjusted?`${cap} · Bottom boards adjusted in preview to fit`:cap);
+  svg.setAttribute('aria-label', `Pallet top view, ${sz}, ${cap}${showNotches()?', with a notched stringer side view':''}`);
 }
 
 /* ── 3D pallet you can turn 360° (three.js, loaded only when needed) ── */
@@ -924,7 +1069,7 @@ function tick3D(now){
   if(!R3.auto&&!R3.drag&&!RM&&R3.idle&&now-R3.idle>6000){R3.auto=true;}
   if(R3.auto){
     // spin around and rock from the top side to the underside and back
-    R3.az+=dt*0.32;R3.t+=dt;
+    R3.az+=dt*0.12;R3.t+=dt*0.5;
     const want=0.15+0.95*Math.sin(R3.t*0.42);
     R3.el+=(want-R3.el)*Math.min(1,dt*1.5);R3.dirty=true;
   }else if(R3.goEl!==null){
@@ -982,15 +1127,15 @@ function build3D(){
   }else{
     const str=rows.filter(r=>r.piece==='Stringer');
     const decks=rows.filter(r=>r.piece==='Deck Board'||r.piece==='Lead Board');
-    const bottoms=rows.filter(r=>r.piece==='Bottom Board');
     const blocks=rows.filter(r=>r.piece==='Block');
     if(!str.length&&!decks.length){has3d=false;return;}
     L=str.length?str[0].l:48; W=decks.length?decks[0].l:40;
 
-    // bottom boards run the same way as the deck boards, ends + evenly between
-    const bots=[];bottoms.forEach(r=>{for(let i=0;i<Math.min(r.qty,20);i++)bots.push(r);});
-    const bT=bots.length?Math.max(...bots.map(r=>r.t)):0;
-    bots.forEach((r,i)=>{const n=bots.length,x=n===1?(L-r.w)/2:i*(L-r.w)/(n-1);box(x,0,(W-r.l)/2,r.l,r.t,r.w,true,effCond(r));});
+    const {boards:bots}=bottomBoardLayout(L,W,str);
+    const bT=bots.length?Math.max(...bots.map(({row})=>row.t)):0;
+    for(const {row,x,size,span} of bots){
+      box(x,bT-row.t,(W-span)/2,span,row.t,size,true,effCond(row));
+    }
 
     // supports
     const support=[];let sH=0;
@@ -998,14 +1143,38 @@ function build3D(){
     strI.forEach((r,i)=>{
       const n=strI.length,t=r.t,z=n===1?(W-t)/2:i*(W-t)/(n-1);
       support.push(z+t/2);sH=Math.max(sH,r.w);
-      box((L-r.l)/2,bT,z,r.l,r.w,t,false,effCond(r));
+      const x=(L-r.l)/2;
+      if(!showNotches()){
+        box(x,bT,z,r.l,r.w,t,false,effCond(r));
+        return;
+      }
+      const profile=new T.Shape();
+      stringerProfile(r.l,r.w).forEach(([px,py],index)=>{
+        if(index===0) profile.moveTo(px,py);
+        else profile.lineTo(px,py);
+      });
+      profile.closePath();
+      const geometry=new T.ExtrudeGeometry(profile,{depth:t,bevelEnabled:false});
+      const mesh=new T.Mesh(geometry,mat(effCond(r),(jit++)%5));
+      mesh.position.set(x,bT,z);
+      mesh.castShadow=true;
+      mesh.receiveShadow=true;
+      group.add(mesh);
     });
     if(!strI.length&&blocks.length){
       const b=blocks[0];sH=b.t;
       [0,(W-b.l)/2,W-b.l].forEach(z=>{support.push(z+b.l/2);[0,(L-b.w)/2,L-b.w].forEach(x=>box(x,bT,z,b.w,b.t,b.l,false,effCond(b)));});
     }
     // nail heads under the bottom boards, where they cross the supports
-    bots.forEach((r,i)=>{const n=bots.length,x=n===1?(L-r.w)/2:i*(L-r.w)/(n-1);support.forEach(cz=>{[.3,.7].forEach(f=>{const nl=new T.Mesh(R3.nailGeo,R3.nailMat);nl.position.set(x+r.w*f,-.03,cz);group.add(nl);});});});
+    for(const {row,x,size,span} of bots){
+      for(const cz of support.filter(z=>z>=(W-span)/2&&z<=(W+span)/2)){
+        for(const fraction of [.3,.7]){
+          const nail=new T.Mesh(R3.nailGeo,R3.nailMat);
+          nail.position.set(x+size*fraction,bT-row.t-.03,cz);
+          group.add(nail);
+        }
+      }
+    }
 
     // deck boards: lead boards on the ends, the rest evenly spaced
     const leads=[],mids=[];
@@ -1029,38 +1198,30 @@ function build3D(){
   fit3D();
 }
 
-function buildMsg(){
-  const q=computeQuote();
-  const unitWord=q.unit;
-  const _str=rows.find(r=>r.piece==='Stringer');
-  const _db=rows.find(r=>r.piece==='Deck Board');
-  const palletSize=(mode!=='madera'&&(_str||_db))?`${_str?_str.l:'—'}" × ${_db?_db.l:'—'}"`:'';
-  const sale=q.price*q.divisor;
-  const lines=rows.map(r=>`  • ${r.qty} ${r.piece}${effCond(r)==='recycled'?' (reciclado)':''} — ${r.t}"x${r.w}"x${r.l}"`).join('\n');
-  const qtyLine=mode==='madera'?`📦 Total board feet: ${q.newBF.toFixed(2)} BF`:`📦 Quantity: ${q.qty} pallets`;
-  return `Dear ${gs('customer')||'Customer'},\n\nPlease find our quote:\n\n📅 Date: ${gs('date')}\n${qtyLine}${palletSize?'\n📐 Pallet size: '+palletSize:''}\n\n*SPECIFICATIONS:*\n${lines}\n\n💲 *Price per ${unitWord}: $${q.price.toFixed(2)}*\n💲 *Total order: $${sale.toFixed(2)}*\n\nIncludes materials, labor & ${mode==='madera'?'transport':'freight'}.\n\nBest regards,\n*Custom Crates & Pallets*`;
+function validateQuote(){
+  const issue=quoteIssue();
+  if(!issue) return true;
+  if(usesStringers()&&!gs('notches')){
+    $('rates').open=true;
+    $('notches').focus();
+  }
+  showToast2(issue);
+  return false;
 }
-
-function openModal(){
-  curMsg=buildMsg();
-  $('mmsg').textContent=curMsg;
-  $('mo').classList.add('open');
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
-function closeModal(){$('mo').classList.remove('open');}
-function closeOut(e){if(e.target===$('mo'))closeModal();}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-function sendWA(){window.open('https://wa.me/?text='+encodeURIComponent(curMsg),'_blank');}
-function copyMsg(){
-  if(navigator.clipboard){navigator.clipboard.writeText(curMsg).then(()=>showToast2('Copied'));}
-  else{const ta=document.createElement('textarea');ta.value=curMsg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast2('Copied');}
-}
-function showToast(){showToast2('Copied');}
-
-function handleExport(){ exportQuote().catch(e=>{ console.error(e); showToast2('Error generating Excel'); }); }
+function handleExport(customerCopy=false){ exportQuote(customerCopy).catch(e=>{ console.error(e); showToast2('Error generating Excel'); }); }
 
 /* Render the live pallet drawing to a PNG so it can go into the Excel quote. */
-async function palletPNG(){
-  const svg=$('pallet-svg');
+async function palletPNG(svg=$('pallet-svg')){
   if(!svg||!svg.querySelector('rect')) return null;
   const vb=svg.viewBox.baseVal, k=3;
   const clone=svg.cloneNode(true);
@@ -1078,23 +1239,36 @@ async function palletPNG(){
   return {base64:c.toDataURL('image/png'),w:vb.width,h:vb.height};
 }
 
-async function exportQuote(){
+const EXCEL_TYPE='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+async function exportQuote(customerCopy=false){
+  if(!validateQuote()) return;
+  const notched=showNotches();
   const q=computeQuote();
-  const modeLabel=MODE_LABEL[mode];
-  const qty=q.qty,margin=q.margin;
+  const woodOrder=mode==='madera';
+  const drawings=[{
+    title:woodOrder?'LUMBER ORDER':notched?'PALLET TOP VIEW + STRINGER PROFILE':'PALLET TOP VIEW',
+    svg:$('pallet-svg'),
+  }];
+  if(!woodOrder){
+    const underside=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    drawPallet2D(q,underside,true);
+    drawings.push({title:'PALLET BOTTOM VIEW',svg:underside});
+  }
+  const pictures=Promise.all(drawings.map(async ({title,svg})=>{
+    try{return {title,pic:await palletPNG(svg)};}
+    catch(error){console.warn(`${title} not added to Excel`,error);return {title,pic:null};}
+  }));
+  const modeLabel=mode==='madera'?MODE_LABEL[mode]:`${MODE_LABEL[mode]} · ${treatmentLabel()}`;
+  const qty=q.qty,markup=q.markup;
   const pBF=gv('lumber_price'),waste=gv('waste')/100;
   const freight=gv('freight'),nailP=gv('nail_price'),nails=gv('nails');
   const labor=gv('labor_cost'),wh=gv('warehouse_cost'),ht=gv('ht_cost');
   const customer=gs('customer')||'Customer';
-  const date=gs('date')||new Date().toISOString().split('T')[0];
-  const stringer=rows.find(r=>r.piece==='Stringer');
-  const deckBoard=rows.find(r=>r.piece==='Deck Board');
-  const palletL=mode!=='madera'&&stringer?stringer.l:'';
-  const palletW=mode!=='madera'&&deckBoard?deckBoard.l:'';
-  const palletSize=(palletL&&palletW)?`${palletL}x${palletW}`:(palletL||palletW||'');
+  const date=gs('date')||localDate();
+  const palletSize=palletDimensions().replaceAll('"','').replace(' × ','x');
   const safeCustomer=customer.replace(/[^a-z0-9]/gi,'-').toLowerCase();
-  const safeName=`CCP-${mode}-${safeCustomer}${palletSize?'-'+palletSize:''}`;
-  const palletSizeXL=(mode!=='madera'&&(stringer||deckBoard))?`${stringer?stringer.l:'—'}" × ${deckBoard?deckBoard.l:'—'}"`:'-';
+  const safeName=`CCP-${customerCopy?'Quote':'Internal'}-${mode}-${safeCustomer.slice(0,40)}${palletSize?'-'+palletSize:''}`;
+  const palletSizeXL=palletDimensions()||'-';
 
   const wb=new ExcelJS.Workbook();
   wb.creator='CCP Pallet Estimator';
@@ -1110,9 +1284,9 @@ async function exportQuote(){
   const thin={style:'thin',color:{argb:'FFE0E0E0'}};
   const bdr={top:thin,left:thin,bottom:thin,right:thin};
 
-  function sc(ws,row,col,{val,formula,bold,size,color,bg,halign,numFmt,italic,useBorder=true}={}){
+  function sc(ws,row,col,{val,formula,result,bold,size,color,bg,halign,numFmt,italic,useBorder=true}={}){
     const c=ws.getCell(row,col);
-    if(formula!==undefined)c.value={formula};
+    if(formula!==undefined)c.value={formula,result};
     else if(val!==undefined)c.value=val;
     c.font={name:'Arial',bold:!!bold,size:size||10,color:{argb:'FF'+(color||'202124')},italic:!!italic};
     c.alignment={horizontal:halign||'left',vertical:'middle'};
@@ -1123,14 +1297,97 @@ async function exportQuote(){
   }
   function mg(ws,r,c1,c2,opts){ws.mergeCells(r,c1,r,c2);return sc(ws,r,c1,opts);}
 
+  async function addPictures(headingRow){
+    const availablePictures=(await pictures).filter(({pic})=>pic);
+    if(customerCopy&&availablePictures.length!==drawings.length){
+      throw new Error('Required quote drawing could not be created');
+    }
+    if(availablePictures.length){
+      const paired=availablePictures.length===2;
+      const rowHeight=18;
+      ws.getRow(headingRow).height=customerCopy?24:rowHeight;
+      let tallest=0;
+      availablePictures.forEach(({title,pic},index)=>{
+        const firstCol=paired&&index===1?6:2;
+        const lastCol=paired&&index===0?5:10;
+        mg(ws,headingRow,firstCol,lastCol,{val:title,bold:true,size:customerCopy?12:8,color:GTXT,bg:GHDR});
+        const width=paired?375:520;
+        const height=Math.round(width*pic.h/pic.w);
+        tallest=Math.max(tallest,height);
+        const imgId=wb.addImage({base64:pic.base64,extension:'png'});
+        ws.addImage(imgId,{tl:{col:firstCol-0.85,row:headingRow+0.2},ext:{width,height}});
+      });
+      const rowCount=Math.ceil((tallest*0.75+8)/rowHeight);
+      for(let i=1;i<=rowCount;i++) ws.getRow(headingRow+i).height=rowHeight;
+    }
+  }
+  async function finishWorkbook(){
+    const buffer=await wb.xlsx.writeBuffer();
+    const name=safeName+'.xlsx';
+    downloadBlob(new Blob([buffer],{type:EXCEL_TYPE}),name);
+    showToast2('Excel downloaded!');
+  }
+
+  if(customerCopy){
+    ws.pageSetup={paperSize:1,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0};
+    ws.getRow(1).height=39;
+    mg(ws,1,2,6,{val:'Custom Crates & Pallets',bold:true,size:21,color:'FFFFFF',bg:BRAND,useBorder:false});
+    mg(ws,1,7,10,{val:'QUOTATION',bold:true,size:18,color:'FFFFFF',bg:BRAND,halign:'right',useBorder:false});
+
+    let row=3;
+    function section(title){
+      ws.getRow(row).height=24;
+      mg(ws,row++,2,10,{val:title,bold:true,size:12,color:GTXT,bg:GHDR});
+    }
+    function quoteDetail(label,value,price=false){
+      ws.getRow(row).height=price?31:24;
+      mg(ws,row,2,4,{val:label,bold:true,size:12,bg:price?BRAND:GHDR,color:price?'FFFFFF':GTXT});
+      mg(ws,row++,5,10,{val:value,size:price?16:13,bold:price,color:price?'FFFFFF':undefined,
+        bg:price?BRAND:'FFFFFF',halign:typeof value==='number'?'right':'left',
+        numFmt:label.endsWith('(USD)')?'"$"#,##0.00':undefined});
+    }
+
+    section('QUOTE DETAILS');
+    quoteDetail('Prepared for',customer);
+    const displayDate=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'})
+      .format(new Date(`${date}T00:00:00Z`));
+    quoteDetail('Quote date',displayDate);
+    quoteDetail('Product',modeLabel);
+    if(palletSizeXL!=='-') quoteDetail('Pallet size',palletSizeXL);
+    if(usesStringers()) quoteDetail('Stringer notches',notched?'Yes':'No');
+
+    row++;
+    section('PRICING');
+    quoteDetail('Quantity',woodOrder?`${q.divisor.toFixed(2)} BF`:`${qty.toLocaleString('en-US')} pallet${qty===1?'':'s'}`);
+    quoteDetail('Freight',deliveryTerms());
+    quoteDetail(`Price per ${q.unit} (USD)`,q.price);
+    quoteDetail('Order total (USD)',q.sale,true);
+
+    row++;
+    section(woodOrder?'LUMBER SPECIFICATIONS':'PALLET CONSTRUCTION (PER PALLET)');
+    ws.getRow(row).height=24;
+    mg(ws,row,2,4,{val:'Component',bold:true,size:11,bg:GHDR});
+    sc(ws,row,5,{val:'Qty',bold:true,size:11,bg:GHDR,halign:'center'});
+    mg(ws,row++,6,10,{val:'Thickness × Width × Length (in.)',bold:true,size:11,bg:GHDR});
+    for(const piece of rows){
+      const condition={new:' (New)',recycled:' (Recycled)',habilitada:' (Pre-Cut)'}[effCond(piece)];
+      ws.getRow(row).height=24;
+      mg(ws,row,2,4,{val:piece.piece+condition,size:12});
+      sc(ws,row,5,{val:piece.qty,size:12,halign:'center'});
+      mg(ws,row++,6,10,{val:`${num(piece.t)} × ${num(piece.w)} × ${num(piece.l)}`,size:12});
+    }
+    await addPictures(row+1);
+    return finishWorkbook();
+  }
+
   // HEADER
   ws.getRow(1).height=38;
   ws.mergeCells(1,1,1,8);
-  sc(ws,1,1,{val:`PALLET QUOTE — ${modeLabel} — Custom Crates & Pallets`,bold:true,size:16,color:'FFFFFF',bg:BRAND,halign:'center',useBorder:false});
+  sc(ws,1,1,{val:`CCP ESTIMATE — ${modeLabel} — Custom Crates & Pallets`,bold:true,size:16,color:'FFFFFF',bg:BRAND,halign:'center',useBorder:false});
   ws.mergeCells(1,9,1,10);
   sc(ws,1,9,{val:palletSizeXL,bold:true,size:18,color:'FFFFFF',bg:BRAND,halign:'center',useBorder:false});
   ws.getRow(2).height=16;
-  mg(ws,2,1,10,{val:'Confidential Quote — blue cells are inputs, everything else recalculates automatically',size:9,color:'F4B8B8',bg:BMID,halign:'center',italic:true,useBorder:false});
+  mg(ws,2,1,10,{val:'INTERNAL ESTIMATE — contains CCP costs and markup',size:9,color:'F4B8B8',bg:BMID,halign:'center',italic:true,useBorder:false});
   ws.getRow(3).height=6;
 
   // ORDER INFO
@@ -1146,11 +1403,14 @@ async function exportQuote(){
   // J5 value is written further below, once we know whether a "Total Board Feet" row exists (Wood mode links to it)
 
   ws.getRow(6).height=24;
-  sc(ws,6,2,{val:'Margin %',bold:true,size:9,color:GTXT,bg:GHDR});
-  ws.mergeCells(6,3,6,5); sc(ws,6,3,{val:margin,size:10,color:'0000FF',numFmt:'0.0%'});
+  sc(ws,6,2,{val:'Markup %',bold:true,size:9,color:GTXT,bg:GHDR});
+  ws.mergeCells(6,3,6,5); sc(ws,6,3,{val:markup,size:10,color:'0000FF',numFmt:'0.0%'});
   sc(ws,6,6,{val:mode==='madera'?'Transporte $':'Freight $',bold:true,size:9,color:GTXT,bg:GHDR});
   ws.mergeCells(6,7,6,10); sc(ws,6,7,{val:freight,size:10,color:'0000FF',numFmt:'"$"#,##0.00'});
-  ws.getRow(7).height=6;
+  const notchTerms=usesStringers()?'Stringer notches: '+(notched?'Yes':'No'):'';
+  const orderNotes=[notchTerms,deliveryTerms()].filter(Boolean).join(' | ');
+  ws.getRow(7).height=22;
+  mg(ws,7,2,10,{val:orderNotes,size:10});
 
   // LUMBER PARAMS — these become the input cells every formula below references
   ws.getRow(8).height=18;
@@ -1179,7 +1439,7 @@ async function exportQuote(){
   ws.getRow(11).height=6;
 
   // cell addresses the formulas below reference
-  const A={qty:'J5',margin:'C6',freight:'G6',lumberPrice:'C9',nailPrice:'E9',
+  const A={qty:'J5',markup:'C6',freight:'G6',lumberPrice:'C9',nailPrice:'E9',
            nailsPerPallet:'G9',waste:'I9',labor:'C10',warehouse:'E10',ht:'G10',cutSaw:'I10'};
 
   // COMPONENTS — new (BF-priced) rows first, then recycled ($/pc-priced) rows, same grouping
@@ -1269,26 +1529,10 @@ async function exportQuote(){
   }
   ws.getRow(r).height=6; r++;
 
-  // PALLET TOP VIEW — the same drawing the app shows, as a picture
-  let pic=null;
-  try{ pic=await palletPNG(); }catch(e){ console.warn('Pallet drawing not added to Excel',e); }
-  if(pic){
-    ws.getRow(r).height=18;
-    mg(ws,r,2,10,{val:mode==='madera'?'LUMBER ORDER':'PALLET TOP VIEW',bold:true,size:8,color:GTXT,bg:GHDR});
-    r++;
-    const imgW=520, imgH=Math.round(imgW*pic.h/pic.w);
-    const rowPts=18, nRows=Math.ceil((imgH*0.75+8)/rowPts);
-    for(let i=0;i<nRows;i++) ws.getRow(r+i).height=rowPts;
-    const imgId=wb.addImage({base64:pic.base64,extension:'png'});
-    ws.addImage(imgId,{tl:{col:1.15,row:r-1+0.2},ext:{width:imgW,height:imgH}});
-    r+=nRows;
-    ws.getRow(r).height=6; r++;
-  }
-
   // now that totRow is known, fill in J5 — a plain Qty input for pallet modes,
   // or a live link to the Total Board Feet banner for Wood mode
   if(mode==='madera'){
-    if(totRow) sc(ws,5,10,{formula:`H${totRow}`,bold:true,size:11,color:'0000FF',halign:'center',numFmt:'#,##0.00'});
+    if(totRow) sc(ws,5,10,{formula:`ROUND(H${totRow},2)`,result:q.divisor,bold:true,size:11,color:'0000FF',halign:'center',numFmt:'#,##0.00'});
     else sc(ws,5,10,{val:0,bold:true,size:11,color:'0000FF',halign:'center',numFmt:'#,##0.00'});
   } else {
     sc(ws,5,10,{val:qty,bold:true,size:11,color:'0000FF',halign:'center'});
@@ -1365,18 +1609,19 @@ async function exportQuote(){
   const smLabels=[[`Cost per ${q.unit}`,false],[`Sale price / ${q.unit}`,true],['Total order cost',false],['Total sale',true],['Profit',false],[`Profit per ${q.unit}`,false]];
   const smFormulas=[
     `E${rCost}`,
-    `I${bdHdr+1}*(1+${A.margin})`,
+    `ROUND(I${bdHdr+1}*(1+${A.markup}),2)`,
     `I${bdHdr+1}*${A.qty}`,
-    `I${bdHdr+2}*${A.qty}`,
+    `ROUND(I${bdHdr+2}*${A.qty},2)`,
     `I${bdHdr+4}-I${bdHdr+3}`,
     `I${bdHdr+2}-I${bdHdr+1}`,
   ];
+  const smResults=[q.cost,q.price,q.cost*q.divisor,q.sale,q.sale-q.cost*q.divisor,q.price-q.cost];
   smLabels.forEach(([l,hi],idx)=>{
     const row=bdHdr+1+idx;
     const bg=hi?BRAND:(idx%2===0?BLIGHT:'FFFFFF');
     const clr=hi?'FFFFFF':(idx%2===0?BRAND:'202124');
     ws.mergeCells(row,6,row,8); sc(ws,row,6,{val:l,bold:hi,size:hi?11:10,color:clr,bg});
-    ws.mergeCells(row,9,row,10); sc(ws,row,9,{formula:smFormulas[idx],bold:hi,size:hi?11:10,color:clr,bg,halign:'right',numFmt:'"$"#,##0.00'});
+    ws.mergeCells(row,9,row,10); sc(ws,row,9,{formula:smFormulas[idx],result:smResults[idx],bold:hi,size:hi?11:10,color:clr,bg,halign:'right',numFmt:'"$"#,##0.00'});
   });
 
   // breakdown (variable length) and summary (fixed 6 rows) end at different rows depending on mode —
@@ -1387,22 +1632,15 @@ async function exportQuote(){
   // SIGNATURE + FOOTER
   const rSig=blockEndRow+2;
   ws.getRow(rSig).height=28;
-  ws.mergeCells(rSig,2,rSig,6); sc(ws,rSig,2,{val:'Customer signature: ___________________________________',size:10,color:GTXT,italic:true,useBorder:false});
+  ws.mergeCells(rSig,2,rSig,6); sc(ws,rSig,2,{val:'Prepared by: ___________________________________',size:10,color:GTXT,italic:true,useBorder:false});
   ws.mergeCells(rSig,7,rSig,10); sc(ws,rSig,7,{val:'Date: ____________________',size:10,color:GTXT,italic:true,useBorder:false});
   const rFoot=rSig+1;
   ws.getRow(rFoot).height=16;
-  ws.mergeCells(rFoot,2,rFoot,10); sc(ws,rFoot,2,{val:'Custom Crates & Pallets  —  This quote is confidential and intended solely for the named recipient.',size:8,color:GTXT,italic:true,halign:'center',useBorder:false});
+  ws.mergeCells(rFoot,2,rFoot,10); sc(ws,rFoot,2,{val:'Custom Crates & Pallets  —  Internal cost estimate for Custom Crates & Pallets.',size:8,color:GTXT,italic:true,halign:'center',useBorder:false});
 
-  // DOWNLOAD
-  showToast2('Generating Excel...');
-  const buf=await wb.xlsx.writeBuffer();
-  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url; a.download=safeName+'.xlsx';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url),10000);
-  showToast2('Excel downloaded!');
+  await addPictures(blockEndRow+4);
+  return finishWorkbook();
+
 }
 function showToast2(msg){
   const t=document.getElementById('toast');
@@ -1415,16 +1653,20 @@ function showToast2(msg){
 function resetForm(){
   $('customer').value='';
   $('qty').value='';
+  $('freight').value='';
+  $('date').value=localDate();
+  $('ht_cost').value='';
+  $('notches').value='';
   rows=[];idc=0;openId=null;
   newRow(1,'Deck Board',0.625,3.5,40);
   newRow(1,'Bottom Board',0.625,3.5,40);
   newRow(1,'Stringer',1.25,3.5,48);
-  render();calc();
+  setMode('nueva');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-$('date').value=new Date().toISOString().split('T')[0];
-['lumber_price','nail_price','nails','waste','qty','margin','freight','labor_cost','warehouse_cost','ht_cost','cut_saw'].forEach(id=>{
+$('date').value=localDate();
+['lumber_price','nail_price','nails','waste','qty','markup','freight','labor_cost','warehouse_cost','ht_cost','cut_saw','notches'].forEach(id=>{
   $(id).addEventListener('input',calc);
 });
 newRow(1,'Deck Board',0.625,3.5,40);
